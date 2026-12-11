@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Initial setup</string>
+    <string name="setup_step_of">Step %1$d of %2$d</string>
+    <string name="setup_step_language">Language</string>
+    <string name="setup_step_hotel">Hotel and room</string>
+    <string name="setup_step_wifi">Guest Wi-Fi</string>
+    <string name="setup_step_screensaver">Screensaver</string>
+    <string name="setup_step_pin">Staff PIN</string>
+    <string name="setup_hotel_name">Hotel name</string>
+    <string name="setup_room">Room number</string>
+    <string name="setup_guest">Guest name</string>
+    <string name="setup_checkout">Checkout time (HH:MM)</string>
+    <string name="setup_phone">Reception phone</string>
+    <string name="setup_wifi_ssid">Network name (SSID)</string>
+    <string name="setup_wifi_password">Password</string>
+    <string name="setup_wifi_security">Security</string>
+    <string name="setup_wifi_open">Open</string>
+    <string name="setup_minutes">%1$d min</string>
+    <string name="setup_screensaver_text">After this much idle time NovaOS shows the clock and the weather. The system TV screensaver and its timeout are chosen in the TV settings.</string>
+    <string name="setup_open_dream">Open screensaver settings</string>
+    <string name="setup_pin_text">Staff use this PIN to open the initial setup again from Settings → About device.</string>
+    <string name="setup_pin">PIN (4 digits)</string>
+    <string name="setup_pin_repeat">Repeat PIN</string>
+    <string name="setup_error_hotel">Enter the hotel name</string>
+    <string name="setup_error_room">Enter the room number</string>
+    <string name="setup_error_checkout">Enter the checkout time as HH:MM, e.g. 12:00</string>
+    <string name="setup_error_phone">Enter the reception phone</string>
+    <string name="setup_error_ssid">Enter the network name</string>
+    <string name="setup_error_password">Enter the password or choose an open network</string>
+    <string name="setup_error_pin">The PIN must be exactly 4 digits</string>
+    <string name="setup_error_pin_mismatch">The PINs do not match</string>
+    <string name="setup_error_save">Could not save the settings. Try again.</string>
+    <string name="setup_cancel">Cancel</string>
+    <string name="setup_back">Back</string>
+    <string name="setup_next">Next</string>
+    <string name="setup_finish">Finish</string>
+    <string name="setup_pin_title">Staff PIN</string>
+    <string name="setup_pin_prompt">Enter the 4-digit staff PIN. Press OK to open the keyboard.</string>
+    <string name="setup_pin_wrong">Wrong PIN</string>
+    <string name="setup_pin_locked">Too many attempts. Try again in %1$d s</string>
+</resources>

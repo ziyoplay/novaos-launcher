@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_title">TV channels</string>
+    <string name="tv_loading">Loading channels…</string>
+    <string name="tv_error">Could not load the playlist: %1$s</string>
+    <string name="tv_empty">The playlist has no channels</string>
+    <string name="tv_not_configured">TV is not set up yet. Please contact reception.</string>
+    <string name="tv_unavailable">Channel unavailable</string>
+    <string name="tv_next">Next: %1$s · %2$s</string>
+</resources>

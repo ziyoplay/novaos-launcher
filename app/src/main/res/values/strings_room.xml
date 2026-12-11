@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_title">Room service</string>
+    <string name="room_empty">The menu is not available yet</string>
+    <string name="room_cart">Your order</string>
+    <string name="room_cart_empty">Press OK on a dish to add it to your order</string>
+    <string name="room_qty_price">%1$d × %2$s</string>
+    <string name="room_less">Remove one</string>
+    <string name="room_more">Add one</string>
+    <string name="room_total">Total</string>
+    <string name="room_total_line">Total: %1$s</string>
+    <string name="room_summary_line">%1$s — %2$d × %3$s</string>
+    <string name="room_order">Order to my room</string>
+    <string name="room_sending">Sending…</string>
+    <string name="room_sent_title">Order accepted</string>
+    <string name="room_sent_text">We will bring it to your room.</string>
+    <string name="room_formed_title">Your order is ready</string>
+    <string name="room_formed_text">Please confirm it by calling reception: %1$s</string>
+    <string name="room_failed_title">Could not send the order</string>
+    <string name="room_failed_text">Please call reception: %1$s</string>
+    <string name="room_ok">OK</string>
+</resources>

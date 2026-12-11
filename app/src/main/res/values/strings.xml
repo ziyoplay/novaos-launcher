@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">NovaOS</string>
+    <string name="back_hint">Back — home screen</string>
+    <string name="config_error">Could not read hotel_config.json: %1$s</string>
+    <string name="action_unavailable">Not available on this TV</string>
+    <string name="screensaver_name">NovaOS: clock and weather</string>
+</resources>

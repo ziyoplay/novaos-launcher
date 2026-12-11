@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_subtitle">Choose the interface language</string>
+    <string name="settings_picture">Picture</string>
+    <string name="settings_sound">Sound</string>
+    <string name="settings_wifi">Wi-Fi</string>
+    <string name="settings_bluetooth">Bluetooth headphones</string>
+    <string name="settings_sleep">Sleep timer</string>
+    <string name="settings_subtitles">Subtitles</string>
+    <string name="settings_about">About device</string>
+    <string name="settings_open_system">Open TV settings</string>
+    <string name="settings_picture_text">Brightness, contrast and picture mode are managed by the TV\'s system settings.</string>
+    <string name="settings_sound_text">Volume, sound mode and audio output are managed by the TV\'s system settings.</string>
+    <string name="settings_wifi_network">Network</string>
+    <string name="settings_wifi_password">Password</string>
+    <string name="settings_wifi_text">The TV connects to Wi-Fi in its system settings. Use the hotel network above.</string>
+    <string name="settings_bluetooth_text">Headphones are paired in the TV\'s Bluetooth settings. To make them visible, hold the power or Bluetooth button on the headphones until the light starts blinking, then pick them from the list.</string>
+    <string name="settings_sleep_text">The sleep and auto power-off timer is a feature of the TV itself. You can set it in the TV\'s system settings.</string>
+    <string name="settings_subtitles_text">Subtitle size, colour and language are set in the TV\'s caption settings. TV channels follow this system style.</string>
+    <string name="settings_about_hotel">Hotel</string>
+    <string name="settings_about_room">Room</string>
+    <string name="settings_about_version">NovaOS version</string>
+    <string name="settings_about_android">Android version</string>
+    <string name="settings_about_model">Model</string>
+    <string name="settings_about_text">More technical details are available in the TV\'s system settings.</string>
+    <string name="settings_setup">Initial setup</string>
+</resources>

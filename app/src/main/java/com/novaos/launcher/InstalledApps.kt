@@ -1,0 +1,61 @@
+package com.novaos.launcher
+
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.pm.ResolveInfo
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.Drawable
+import android.os.Build
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import com.novaos.launcher.ui.startOrNotify
+import java.text.Collator
+
+data class InstalledApp(val label: String, val packageName: String, val icon: ImageBitmap?)
+
+/** Launchable apps except NovaOS itself, sorted by label for the context's locale. Slow: call off the main thread. */
+fun loadInstalledApps(context: Context): List<InstalledApp> {
+    val pm = context.packageManager
+    val collator = Collator.getInstance(context.resources.configuration.locales[0])
+    return listOf(Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER)
+        .flatMap { pm.queryLaunchers(it) }
+        .distinctBy { it.activityInfo.packageName } // first wins, so the leanback entry
+        .filter { it.activityInfo.packageName != context.packageName }
+        .map {
+            InstalledApp(
+                label = it.loadLabel(pm).toString(),
+                packageName = it.activityInfo.packageName,
+                icon = runCatching { it.activityInfo.loadIcon(pm).toImageBitmap() }.getOrNull(),
+            )
+        }
+        .sortedWith(compareBy(collator) { it.label })
+}
+
+fun launchApp(context: Context, packageName: String) {
+    val pm = context.packageManager
+    context.startOrNotify(
+        *listOfNotNull(pm.getLeanbackLaunchIntentForPackage(packageName), pm.getLaunchIntentForPackage(packageName)).toTypedArray(),
+    )
+}
+
+@Suppress("DEPRECATION")
+private fun PackageManager.queryLaunchers(category: String): List<ResolveInfo> {
+    val intent = Intent(Intent.ACTION_MAIN).addCategory(category)
+    return if (Build.VERSION.SDK_INT >= 33) {
+        queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(0))
+    } else {
+        queryIntentActivities(intent, 0)
+    }
+}
+
+private fun Drawable.toImageBitmap(): ImageBitmap {
+    // Adaptive icons and some vectors report no intrinsic size.
+    val w = intrinsicWidth.takeIf { it > 0 } ?: 96
+    val h = intrinsicHeight.takeIf { it > 0 } ?: 96
+    val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    setBounds(0, 0, w, h)
+    draw(Canvas(bitmap))
+    return bitmap.asImageBitmap()
+}

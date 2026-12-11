@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_title">Xonaga xizmat</string>
+    <string name="room_empty">Menyu hozircha mavjud emas</string>
+    <string name="room_cart">Buyurtmangiz</string>
+    <string name="room_cart_empty">Taomni buyurtmaga qo‘shish uchun OK tugmasini bosing</string>
+    <string name="room_qty_price">%1$d × %2$s</string>
+    <string name="room_less">Bir porsiyani olib tashlash</string>
+    <string name="room_more">Bir porsiya qo‘shish</string>
+    <string name="room_total">Jami</string>
+    <string name="room_total_line">Jami: %1$s</string>
+    <string name="room_summary_line">%1$s — %2$d × %3$s</string>
+    <string name="room_order">Xonaga buyurtma berish</string>
+    <string name="room_sending">Yuborilmoqda…</string>
+    <string name="room_sent_title">Buyurtma qabul qilindi</string>
+    <string name="room_sent_text">Uni xonangizga yetkazib beramiz.</string>
+    <string name="room_formed_title">Buyurtma tayyor</string>
+    <string name="room_formed_text">Uni qabulxonaga qo‘ng‘iroq qilib tasdiqlang: %1$s</string>
+    <string name="room_failed_title">Buyurtmani yuborib bo‘lmadi</string>
+    <string name="room_failed_text">Iltimos, qabulxonaga qo‘ng‘iroq qiling: %1$s</string>
+    <string name="room_ok">Yaxshi</string>
+</resources>

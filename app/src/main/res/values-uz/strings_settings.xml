@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Sozlamalar</string>
+    <string name="settings_language">Til</string>
+    <string name="settings_language_subtitle">Interfeys tilini tanlang</string>
+    <string name="settings_picture">Tasvir</string>
+    <string name="settings_sound">Ovoz</string>
+    <string name="settings_wifi">Wi-Fi</string>
+    <string name="settings_bluetooth">Bluetooth quloqchinlar</string>
+    <string name="settings_sleep">Uyqu taymeri</string>
+    <string name="settings_subtitles">Subtitrlar</string>
+    <string name="settings_about">Qurilma haqida</string>
+    <string name="settings_open_system">TV sozlamalarini ochish</string>
+    <string name="settings_picture_text">Yorqinlik, kontrast va tasvir rejimi televizorning tizim sozlamalarida boshqariladi.</string>
+    <string name="settings_sound_text">Ovoz balandligi, ovoz rejimi va audio chiqish televizorning tizim sozlamalarida boshqariladi.</string>
+    <string name="settings_wifi_network">Tarmoq</string>
+    <string name="settings_wifi_password">Parol</string>
+    <string name="settings_wifi_text">Televizor Wi-Fi tarmogʻiga tizim sozlamalarida ulanadi. Yuqorida koʻrsatilgan mehmonxona tarmogʻidan foydalaning.</string>
+    <string name="settings_bluetooth_text">Quloqchinlar televizorning Bluetooth sozlamalarida ulanadi. Ular koʻrinishi uchun quloqchindagi quvvat yoki Bluetooth tugmasini chiroq miltillaguncha bosib turing, soʻng ularni roʻyxatdan tanlang.</string>
+    <string name="settings_sleep_text">Uyqu va avtomatik oʻchish taymeri televizorning oʻz funksiyasi. Uni televizorning tizim sozlamalarida oʻrnatish mumkin.</string>
+    <string name="settings_subtitles_text">Subtitrlar oʻlchami, rangi va tili televizorning tizim sozlamalarida belgilanadi. TV kanallar shu tizim uslubidan foydalanadi.</string>
+    <string name="settings_about_hotel">Mehmonxona</string>
+    <string name="settings_about_room">Xona</string>
+    <string name="settings_about_version">NovaOS versiyasi</string>
+    <string name="settings_about_android">Android versiyasi</string>
+    <string name="settings_about_model">Model</string>
+    <string name="settings_about_text">Batafsil texnik maʼlumotlar televizorning tizim sozlamalarida.</string>
+    <string name="settings_setup">Dastlabki sozlash</string>
+</resources>

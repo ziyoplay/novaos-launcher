@@ -1,0 +1,72 @@
+{
+  "hotelName": "Hotel Name",
+  "logo": null,
+  "background": null,
+  "roomNumber": "000",
+  "guestName": "Guest Name",
+  "checkoutTime": "12:00",
+  "receptionPhone": "+000 00 000-00-00",
+  "wifi": {
+    "ssid": "Hotel_WiFi",
+    "password": "change-me",
+    "security": "WPA"
+  },
+  "weather": {
+    "city": "Tashkent",
+    "latitude": 41.2995,
+    "longitude": 69.2401
+  },
+  "playlistUrl": "https://example.com/playlist.m3u",
+  "epgUrl": null,
+  "webhookUrl": null,
+  "messages": [
+    { "title": "Добро пожаловать!", "text": "Рады видеть вас в нашем отеле. Ресепшн работает круглосуточно." },
+    { "title": "Завтрак", "text": "Завтрак в ресторане на 1 этаже с 7:00 до 10:30." }
+  ],
+  "today": [
+    { "time": "07:00–10:30", "title": "Завтрак «шведский стол»", "place": "Ресторан, 1 этаж" },
+    { "time": "10:00–22:00", "title": "Бассейн и сауна", "place": "Спа, −1 этаж" },
+    { "time": "18:00", "title": "Дегустация вин", "place": "Лобби-бар" },
+    { "time": "20:00", "title": "Живая музыка", "place": "Терраса" }
+  ],
+  "roomService": {
+    "currency": "сум",
+    "categories": [
+      {
+        "name": "Завтраки",
+        "items": [
+          { "id": "b1", "name": "Омлет с зеленью", "description": "3 яйца, сливки, тост", "price": 45000, "image": null },
+          { "id": "b2", "name": "Сырники", "description": "Сметана, ягодный соус", "price": 52000, "image": null },
+          { "id": "b3", "name": "Овсянка", "description": "На молоке, мёд, орехи", "price": 38000, "image": null }
+        ]
+      },
+      {
+        "name": "Основные блюда",
+        "items": [
+          { "id": "m1", "name": "Плов", "description": "Баранина, рис девзира, морковь", "price": 85000, "image": null },
+          { "id": "m2", "name": "Стейк из лосося", "description": "Овощи гриль, лимонный соус", "price": 160000, "image": null },
+          { "id": "m3", "name": "Паста карбонара", "description": "Бекон, пармезан, желток", "price": 78000, "image": null },
+          { "id": "m4", "name": "Цезарь с курицей", "description": "Романо, гренки, соус цезарь", "price": 69000, "image": null }
+        ]
+      },
+      {
+        "name": "Напитки",
+        "items": [
+          { "id": "d1", "name": "Чай зелёный", "description": "Чайник 0,6 л", "price": 18000, "image": null },
+          { "id": "d2", "name": "Капучино", "description": "0,3 л", "price": 28000, "image": null },
+          { "id": "d3", "name": "Свежевыжатый сок", "description": "Апельсин, 0,3 л", "price": 35000, "image": null }
+        ]
+      }
+    ]
+  },
+  "spa": [
+    { "title": "Классический массаж", "subtitle": "60 минут · 350 000 сум", "details": "Запись на ресепшн или по телефону" },
+    { "title": "Хаммам", "subtitle": "Ежедневно 10:00–22:00", "details": "Для гостей отеля бесплатно" },
+    { "title": "Прачечная", "subtitle": "Возврат в течение 24 часов", "details": "Пакет для белья — в шкафу" }
+  ],
+  "city": [
+    { "title": "Площадь Амира Тимура", "subtitle": "10 минут пешком", "details": "Центр города, сквер и музей" },
+    { "title": "Чорсу базар", "subtitle": "15 минут на такси", "details": "Восточный базар, специи и сухофрукты" },
+    { "title": "Метро", "subtitle": "5 минут пешком", "details": "Станция рядом с отелем" }
+  ]
+}

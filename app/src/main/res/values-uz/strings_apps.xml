@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="apps_title">Ilovalar</string>
+    <string name="apps_loading">Ilovalar yuklanmoqda…</string>
+    <string name="apps_empty">O‘rnatilgan ilovalar yo‘q</string>
+</resources>

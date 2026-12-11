@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_room">Номер %1$s</string>
+    <string name="home_messages">Сообщения</string>
+    <string name="home_messages_empty">Сообщений нет</string>
+    <string name="home_close">Закрыть</string>
+    <string name="home_settings">Настройки</string>
+    <string name="home_welcome">Добро пожаловать, %1$s</string>
+    <string name="home_welcome_plain">Добро пожаловать</string>
+    <string name="home_checkout">Выезд: %1$s</string>
+    <string name="home_wifi_password">Пароль</string>
+    <string name="home_wifi_scan">Наведите камеру телефона</string>
+    <string name="home_menu">Меню</string>
+    <string name="home_tv">ТВ-каналы</string>
+    <string name="home_tv_hint">Смотрите телеканалы в прямом эфире</string>
+    <string name="home_room_service">Рум-сервис</string>
+    <string name="home_room_service_hint">Закажите еду и напитки в номер</string>
+    <string name="home_spa">Спа и услуги</string>
+    <string name="home_spa_hint">Спа, массаж и услуги отеля</string>
+    <string name="home_alarm">Будильник</string>
+    <string name="home_alarm_hint">Поставьте будильник на телевизоре</string>
+    <string name="home_city">Город</string>
+    <string name="home_city_hint">Достопримечательности и места рядом</string>
+    <string name="home_cast">С телефона</string>
+    <string name="home_cast_hint">Выведите экран телефона на телевизор</string>
+    <string name="home_apps">Приложения</string>
+    <string name="home_apps_hint">Все приложения на телевизоре</string>
+    <string name="home_today">Сегодня в отеле</string>
+    <string name="home_reception">Ресепшн: %1$s</string>
+</resources>

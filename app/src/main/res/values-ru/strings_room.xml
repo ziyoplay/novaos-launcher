@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="room_title">Рум-сервис</string>
+    <string name="room_empty">Меню пока недоступно</string>
+    <string name="room_cart">Ваш заказ</string>
+    <string name="room_cart_empty">Нажмите OK на блюде, чтобы добавить его в заказ</string>
+    <string name="room_qty_price">%1$d × %2$s</string>
+    <string name="room_less">Убрать одну порцию</string>
+    <string name="room_more">Добавить одну порцию</string>
+    <string name="room_total">Итого</string>
+    <string name="room_total_line">Итого: %1$s</string>
+    <string name="room_summary_line">%1$s — %2$d × %3$s</string>
+    <string name="room_order">Заказать в номер</string>
+    <string name="room_sending">Отправляем…</string>
+    <string name="room_sent_title">Заказ принят</string>
+    <string name="room_sent_text">Мы доставим его в ваш номер.</string>
+    <string name="room_formed_title">Заказ сформирован</string>
+    <string name="room_formed_text">Подтвердите его, позвонив на ресепшн: %1$s</string>
+    <string name="room_failed_title">Не удалось отправить заказ</string>
+    <string name="room_failed_text">Пожалуйста, позвоните на ресепшн: %1$s</string>
+    <string name="room_ok">Хорошо</string>
+</resources>

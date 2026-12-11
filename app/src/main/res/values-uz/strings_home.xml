@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_room">Xona %1$s</string>
+    <string name="home_messages">Xabarlar</string>
+    <string name="home_messages_empty">Xabarlar yo‘q</string>
+    <string name="home_close">Yopish</string>
+    <string name="home_settings">Sozlamalar</string>
+    <string name="home_welcome">Xush kelibsiz, %1$s</string>
+    <string name="home_welcome_plain">Xush kelibsiz</string>
+    <string name="home_checkout">Chiqish vaqti: %1$s</string>
+    <string name="home_wifi_password">Parol</string>
+    <string name="home_wifi_scan">Telefon kamerasini yo‘naltiring</string>
+    <string name="home_menu">Menyu</string>
+    <string name="home_tv">TV kanallar</string>
+    <string name="home_tv_hint">Jonli efirdagi telekanallarni tomosha qiling</string>
+    <string name="home_room_service">Xonaga xizmat</string>
+    <string name="home_room_service_hint">Xonangizga taom va ichimlik buyurtma qiling</string>
+    <string name="home_spa">Spa va xizmatlar</string>
+    <string name="home_spa_hint">Spa, massaj va mehmonxona xizmatlari</string>
+    <string name="home_alarm">Budilnik</string>
+    <string name="home_alarm_hint">Televizorda budilnik o‘rnating</string>
+    <string name="home_city">Shahar</string>
+    <string name="home_city_hint">Diqqatga sazovor va yaqin joylar</string>
+    <string name="home_cast">Telefondan</string>
+    <string name="home_cast_hint">Telefon ekranini televizorga chiqaring</string>
+    <string name="home_apps">Ilovalar</string>
+    <string name="home_apps_hint">Televizordagi barcha ilovalar</string>
+    <string name="home_today">Bugun mehmonxonada</string>
+    <string name="home_reception">Qabulxona: %1$s</string>
+</resources>

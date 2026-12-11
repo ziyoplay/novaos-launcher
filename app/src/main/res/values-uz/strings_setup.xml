@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Dastlabki sozlash</string>
+    <string name="setup_step_of">%2$d dan %1$d-qadam</string>
+    <string name="setup_step_language">Til</string>
+    <string name="setup_step_hotel">Mehmonxona va xona</string>
+    <string name="setup_step_wifi">Mehmonlar uchun Wi-Fi</string>
+    <string name="setup_step_screensaver">Ekran zastavkasi</string>
+    <string name="setup_step_pin">Xodimlar PIN kodi</string>
+    <string name="setup_hotel_name">Mehmonxona nomi</string>
+    <string name="setup_room">Xona raqami</string>
+    <string name="setup_guest">Mehmon ismi</string>
+    <string name="setup_checkout">Chiqish vaqti (SS:DD)</string>
+    <string name="setup_phone">Qabulxona telefoni</string>
+    <string name="setup_wifi_ssid">Tarmoq nomi (SSID)</string>
+    <string name="setup_wifi_password">Parol</string>
+    <string name="setup_wifi_security">Himoya</string>
+    <string name="setup_wifi_open">Ochiq</string>
+    <string name="setup_minutes">%1$d daq</string>
+    <string name="setup_screensaver_text">Shuncha vaqt harakatsizlikdan soʻng NovaOS soat va ob-havoni koʻrsatadi. Televizorning tizim zastavkasi va uning vaqti TV sozlamalarida tanlanadi.</string>
+    <string name="setup_open_dream">Zastavka sozlamalarini ochish</string>
+    <string name="setup_pin_text">Xodimlar bu PIN kod bilan dastlabki sozlashni Sozlamalar → Qurilma haqida boʻlimidan qayta ochadi.</string>
+    <string name="setup_pin">PIN kod (4 raqam)</string>
+    <string name="setup_pin_repeat">PIN kodni takrorlang</string>
+    <string name="setup_error_hotel">Mehmonxona nomini kiriting</string>
+    <string name="setup_error_room">Xona raqamini kiriting</string>
+    <string name="setup_error_checkout">Chiqish vaqtini SS:DD koʻrinishida kiriting, masalan 12:00</string>
+    <string name="setup_error_phone">Qabulxona telefonini kiriting</string>
+    <string name="setup_error_ssid">Tarmoq nomini kiriting</string>
+    <string name="setup_error_password">Parolni kiriting yoki ochiq tarmoqni tanlang</string>
+    <string name="setup_error_pin">PIN kod aynan 4 ta raqamdan iborat boʻlishi kerak</string>
+    <string name="setup_error_pin_mismatch">PIN kodlar mos kelmadi</string>
+    <string name="setup_error_save">Sozlamalarni saqlab boʻlmadi. Qayta urinib koʻring.</string>
+    <string name="setup_cancel">Bekor qilish</string>
+    <string name="setup_back">Orqaga</string>
+    <string name="setup_next">Keyingi</string>
+    <string name="setup_finish">Tayyor</string>
+    <string name="setup_pin_title">Xodimlar PIN kodi</string>
+    <string name="setup_pin_prompt">4 xonali xodimlar PIN kodini kiriting. Klaviaturani ochish uchun OK tugmasini bosing.</string>
+    <string name="setup_pin_wrong">PIN kod notoʻgʻri</string>
+    <string name="setup_pin_locked">Urinishlar juda koʻp. %1$d soniyadan soʻng qayta urinib koʻring</string>
+</resources>

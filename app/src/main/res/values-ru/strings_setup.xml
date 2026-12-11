@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Первоначальная настройка</string>
+    <string name="setup_step_of">Шаг %1$d из %2$d</string>
+    <string name="setup_step_language">Язык</string>
+    <string name="setup_step_hotel">Отель и номер</string>
+    <string name="setup_step_wifi">Гостевой Wi-Fi</string>
+    <string name="setup_step_screensaver">Заставка</string>
+    <string name="setup_step_pin">PIN для персонала</string>
+    <string name="setup_hotel_name">Название отеля</string>
+    <string name="setup_room">Номер комнаты</string>
+    <string name="setup_guest">Имя гостя</string>
+    <string name="setup_checkout">Время выезда (ЧЧ:ММ)</string>
+    <string name="setup_phone">Телефон ресепшн</string>
+    <string name="setup_wifi_ssid">Имя сети (SSID)</string>
+    <string name="setup_wifi_password">Пароль</string>
+    <string name="setup_wifi_security">Защита</string>
+    <string name="setup_wifi_open">Открытая</string>
+    <string name="setup_minutes">%1$d мин</string>
+    <string name="setup_screensaver_text">После этого времени бездействия NovaOS показывает часы и погоду. Системная заставка телевизора и её таймаут выбираются в настройках ТВ.</string>
+    <string name="setup_open_dream">Открыть настройки заставки</string>
+    <string name="setup_pin_text">С этим PIN персонал снова откроет первоначальную настройку в разделе Настройки → Об устройстве.</string>
+    <string name="setup_pin">PIN (4 цифры)</string>
+    <string name="setup_pin_repeat">Повторите PIN</string>
+    <string name="setup_error_hotel">Введите название отеля</string>
+    <string name="setup_error_room">Введите номер комнаты</string>
+    <string name="setup_error_checkout">Введите время выезда в формате ЧЧ:ММ, например 12:00</string>
+    <string name="setup_error_phone">Введите телефон ресепшн</string>
+    <string name="setup_error_ssid">Введите имя сети</string>
+    <string name="setup_error_password">Введите пароль или выберите открытую сеть</string>
+    <string name="setup_error_pin">PIN должен состоять ровно из 4 цифр</string>
+    <string name="setup_error_pin_mismatch">PIN-коды не совпадают</string>
+    <string name="setup_error_save">Не удалось сохранить настройки. Попробуйте ещё раз.</string>
+    <string name="setup_cancel">Отмена</string>
+    <string name="setup_back">Назад</string>
+    <string name="setup_next">Далее</string>
+    <string name="setup_finish">Готово</string>
+    <string name="setup_pin_title">PIN персонала</string>
+    <string name="setup_pin_prompt">Введите 4-значный PIN персонала. Нажмите OK, чтобы открыть клавиатуру.</string>
+    <string name="setup_pin_wrong">Неверный PIN</string>
+    <string name="setup_pin_locked">Слишком много попыток. Повторите через %1$d с</string>
+</resources>

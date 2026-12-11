@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="info_spa_title">Спа и услуги</string>
+    <string name="info_city_title">Город</string>
+    <string name="info_empty">Здесь пока ничего нет</string>
+</resources>

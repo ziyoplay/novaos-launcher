@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="apps_title">Приложения</string>
+    <string name="apps_loading">Загрузка приложений…</string>
+    <string name="apps_empty">Нет установленных приложений</string>
+</resources>

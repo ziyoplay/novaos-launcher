@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back_hint">Назад — главный экран</string>
+    <string name="config_error">Не удалось прочитать hotel_config.json: %1$s</string>
+    <string name="action_unavailable">Недоступно на этом телевизоре</string>
+    <string name="screensaver_name">NovaOS: часы и погода</string>
+</resources>

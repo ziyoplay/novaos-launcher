@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tv_title">TV kanallar</string>
+    <string name="tv_loading">Kanallar yuklanmoqda…</string>
+    <string name="tv_error">Pleylistni yuklab bo‘lmadi: %1$s</string>
+    <string name="tv_empty">Pleylistda kanallar yo‘q</string>
+    <string name="tv_not_configured">Televideniye hali sozlanmagan. Qabulxonaga murojaat qiling.</string>
+    <string name="tv_unavailable">Kanal mavjud emas</string>
+    <string name="tv_next">Keyingi: %1$s · %2$s</string>
+</resources>

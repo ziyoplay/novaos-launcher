@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Настройки</string>
+    <string name="settings_language">Язык</string>
+    <string name="settings_language_subtitle">Выберите язык интерфейса</string>
+    <string name="settings_picture">Изображение</string>
+    <string name="settings_sound">Звук</string>
+    <string name="settings_wifi">Wi-Fi</string>
+    <string name="settings_bluetooth">Bluetooth-наушники</string>
+    <string name="settings_sleep">Таймер сна</string>
+    <string name="settings_subtitles">Субтитры</string>
+    <string name="settings_about">Об устройстве</string>
+    <string name="settings_open_system">Открыть настройки ТВ</string>
+    <string name="settings_picture_text">Яркость, контрастность и режим изображения управляются в системных настройках телевизора.</string>
+    <string name="settings_sound_text">Громкость, режим звука и аудиовыход управляются в системных настройках телевизора.</string>
+    <string name="settings_wifi_network">Сеть</string>
+    <string name="settings_wifi_password">Пароль</string>
+    <string name="settings_wifi_text">Телевизор подключается к Wi-Fi в системных настройках. Используйте сеть отеля, указанную выше.</string>
+    <string name="settings_bluetooth_text">Наушники подключаются в настройках Bluetooth телевизора. Чтобы их было видно, удерживайте кнопку питания или Bluetooth на наушниках, пока индикатор не замигает, затем выберите их в списке.</string>
+    <string name="settings_sleep_text">Таймер сна и автовыключения — функция самого телевизора. Его можно настроить в системных настройках ТВ.</string>
+    <string name="settings_subtitles_text">Размер, цвет и язык субтитров задаются в системных настройках субтитров. ТВ-каналы используют этот системный стиль.</string>
+    <string name="settings_about_hotel">Отель</string>
+    <string name="settings_about_room">Номер</string>
+    <string name="settings_about_version">Версия NovaOS</string>
+    <string name="settings_about_android">Версия Android</string>
+    <string name="settings_about_model">Модель</string>
+    <string name="settings_about_text">Подробные технические сведения — в системных настройках телевизора.</string>
+    <string name="settings_setup">Первоначальная настройка</string>
+</resources>

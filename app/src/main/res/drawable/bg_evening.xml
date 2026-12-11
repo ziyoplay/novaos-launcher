@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Built-in evening landscape for the home background (used when the config has no hotel photo). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="1920dp"
+    android:height="1080dp"
+    android:viewportWidth="1920"
+    android:viewportHeight="1080">
+    <path android:pathData="M0,0H1920V1080H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="790">
+                <item android:offset="0" android:color="#FF060918" />
+                <item android:offset="0.35" android:color="#FF111741" />
+                <item android:offset="0.55" android:color="#FF221F5A" />
+                <item android:offset="0.7" android:color="#FF3D2A6B" />
+                <item android:offset="0.8" android:color="#FF7A406F" />
+                <item android:offset="0.9" android:color="#FFC8665C" />
+                <item android:offset="1" android:color="#FFEE985E" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M760,860m-760,0a760,760 0 1,0 1520,0a760,760 0 1,0 -1520,0">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="760" android:centerY="860" android:gradientRadius="760">
+                <item android:offset="0" android:color="#B3FFA866" />
+                <item android:offset="0.35" android:color="#4DF07A5A" />
+                <item android:offset="1" android:color="#00D0605A" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FFF4F1FF" android:fillAlpha="0.95" android:pathData="M628.8,83.6m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0M1730.2,112.7m-2.6,0a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0M1152.3,230.7m-2.6,0a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0M688.5,28.2m-2.6,0a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0M835.8,304.3m-3,0a3,3 0 1,0 6,0a3,3 0 1,0 -6,0M764.2,197.6m-3,0a3,3 0 1,0 6,0a3,3 0 1,0 -6,0M318.6,466.9m-2,0a2,2 0 1,0 4,0a2,2 0 1,0 -4,0M60.2,378.7m-3,0a3,3 0 1,0 6,0a3,3 0 1,0 -6,0M1183.9,69.8m-2.6,0a2.6,2.6 0 1,0 5.2,0a2.6,2.6 0 1,0 -5.2,0" />
+    <path android:fillColor="#FFF4F1FF" android:fillAlpha="0.6" android:pathData="M131.1,272.3m-1.2,0a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0M1105,195.5m-1.2,0a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0M213.7,274.9m-1.8,0a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0M953.3,256.9m-2.2,0a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0M1120.9,221.2m-1.5,0a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0M149.3,57.6m-2.2,0a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0M1330.4,44.6m-2.2,0a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0M555,190.5m-1.2,0a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0M948.1,114.3m-1.5,0a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0M1743.6,240.9m-2.2,0a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0M775.1,141.4m-2.2,0a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0M1303.5,188.1m-1.5,0a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0M176,83.8m-1.2,0a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0M931.7,283.1m-1.8,0a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0M27.7,205.6m-1.8,0a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0M411,186.2m-1.8,0a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0M181.5,61.5m-1.8,0a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0M405.8,448.2m-1.5,0a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0M1738.6,360m-1.2,0a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0M510.9,181.8m-1.8,0a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0M439.3,384.2m-1.5,0a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0M212.1,228.9m-1.5,0a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0M750.4,338.7m-2.2,0a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0M507.6,205.7m-1.2,0a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0M1575,414.6m-1.5,0a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0M55.2,215.3m-1.2,0a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0M1479,83.2m-2.2,0a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0M1680.5,40.9m-1.8,0a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0M970.4,248m-2.2,0a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0" />
+    <path android:fillColor="#FFF4F1FF" android:fillAlpha="0.3" android:pathData="M1564,57.8m-1.2,0a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0M806.2,124.5m-2.2,0a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0M1066.5,75.6m-1.5,0a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0M1036.5,274.8m-1.5,0a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0M203.2,339m-1.2,0a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0M478.9,276.4m-2.2,0a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0M1828.6,50.3m-1.8,0a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0M659.4,174.3m-2.2,0a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0M1788.4,176.7m-1.2,0a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0M1644.3,141.7m-1.8,0a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0M1811.8,329.2m-1.2,0a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0M760.9,234.1m-1.2,0a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0M1149.4,61.6m-1.5,0a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0M1887,227m-1.8,0a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0M919.8,329.9m-1.2,0a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0M1411,118.2m-2.2,0a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0M907.8,103.1m-1.8,0a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0M894.9,313.4m-2.2,0a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0M1255.7,174.4m-1.5,0a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0M420,243m-1.8,0a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0M1730.8,176m-2.2,0a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0M1302.8,256.5m-1.2,0a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0M99.3,59.5m-1.2,0a1.2,1.2 0 1,0 2.4,0a1.2,1.2 0 1,0 -2.4,0M1448.8,430.2m-1.8,0a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0" />
+    <!-- Moon in the empty header gap between the hotel name and the weather (not behind the Wi-Fi card). -->
+    <path android:pathData="M950,120m-200,0a200,200 0 1,0 400,0a200,200 0 1,0 -400,0">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="950" android:centerY="120" android:gradientRadius="200">
+                <item android:offset="0" android:color="#66E6E4FF" />
+                <item android:offset="0.2" android:color="#33B4C0FF" />
+                <item android:offset="0.5" android:color="#146E8BFF" />
+                <item android:offset="1" android:color="#006E8BFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <group android:translateX="950" android:translateY="120" android:rotation="-30" android:scaleX="0.7" android:scaleY="0.7">
+        <path android:fillColor="#FFF6EED8" android:pathData="M15.3,-45.5A48,48 0 1,0 15.3,45.5A46,46 0 0,1 15.3,-45.5Z" />
+    </group>
+    <path android:pathData="M-80,589C-67.2,588.9 -28.6,589.4 -3,588.4C22.7,587.3 48.4,573.2 74.1,582.7C99.8,592.2 125.4,633.9 151.1,645.3C176.8,656.7 202.5,647.9 228.1,651C253.8,654.1 279.5,663.9 305.2,664C330.9,664 356.5,656.1 382.2,651.6C407.9,647.1 433.6,636.5 459.3,637.1C484.9,637.6 510.6,649.1 536.3,654.8C562,660.6 587.7,673.2 613.3,671.8C639,670.3 664.7,646.7 690.4,646.1C716,645.6 741.7,662 767.4,668.5C793.1,675.1 818.8,673.2 844.4,685.5C870.1,697.9 895.8,728.8 921.5,742.9C947.2,757 972.8,766.4 998.5,770.4C1024.2,774.4 1049.9,771.7 1075.6,766.9C1101.2,762 1126.9,749.4 1152.6,741.3C1178.3,733.2 1204,723.4 1229.6,718.3C1255.3,713.2 1281,711.9 1306.7,710.5C1332.3,709.2 1358,715.7 1383.7,710.1C1409.4,704.6 1435.1,693.5 1460.7,677C1486.4,660.4 1512.1,623.6 1537.8,610.8C1563.5,598.1 1589.1,600.1 1614.8,600.6C1640.5,601.1 1666.2,607.3 1691.9,613.7C1717.5,620 1743.2,636.2 1768.9,638.6C1794.6,641.1 1820.2,632.7 1845.9,628.3C1871.6,624 1897.3,613.1 1923,612.5C1948.6,611.9 1987.2,622.6 2000,624.6L2000,1080L-80,1080Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="582" android:endX="0" android:endY="1080">
+                <item android:offset="0" android:color="#FF7B5C90" />
+                <item android:offset="1" android:color="#FF4C4078" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M-80,750.2C-61.8,748.3 -7,738.9 29.5,739C66,739.1 102.5,746.9 138.9,750.8C175.4,754.6 211.9,760.2 248.4,762.2C284.9,764.2 321.4,753.1 357.9,763C394.4,772.9 430.9,807.8 467.4,821.6C503.9,835.4 540.4,845.3 576.8,845.7C613.3,846.1 649.8,831.6 686.3,823.9C722.8,816.1 759.3,802.9 795.8,799.1C832.3,795.3 868.8,811 905.3,801.1C941.8,791.3 978.2,757.8 1014.7,739.9C1051.2,722 1087.7,697.6 1124.2,693.5C1160.7,689.4 1197.2,707.6 1233.7,715.2C1270.2,722.9 1306.7,740.8 1343.2,739.6C1379.6,738.3 1416.1,712.1 1452.6,707.9C1489.1,703.7 1525.6,709.6 1562.1,714.3C1598.6,719 1635.1,736.2 1671.6,736C1708.1,735.7 1744.6,720 1781.1,712.7C1817.5,705.3 1854,689.9 1890.5,691.7C1927,693.5 1981.8,718.4 2000,723.7L2000,1080L-80,1080Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="691" android:endX="0" android:endY="1080">
+                <item android:offset="0" android:color="#FF433C73" />
+                <item android:offset="1" android:color="#FF2C2B5A" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M-80,840.7C-53.3,852.1 26.7,899.7 80,908.8C133.3,917.8 186.7,900.5 240,895.2C293.3,889.9 346.7,888 400,876.9C453.3,865.8 506.7,843.4 560,828.8C613.3,814.3 666.7,792.8 720,789.8C773.3,786.8 826.7,809.2 880,811C933.3,812.7 986.7,800.1 1040,800.3C1093.3,800.6 1146.7,812 1200,812.6C1253.3,813.2 1306.7,806.3 1360,803.7C1413.3,801.2 1466.7,787.5 1520,797.5C1573.3,807.5 1626.7,850.7 1680,863.7C1733.3,876.6 1786.7,865.7 1840,875.4C1893.3,885.1 1973.3,914 2000,921.8L2000,1080L-80,1080Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="789" android:endX="0" android:endY="1080">
+                <item android:offset="0" android:color="#FF262A55" />
+                <item android:offset="1" android:color="#FF1A1E40" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M-80,969.2C-45.3,959.9 58.7,929.4 128,913.3C197.3,897.3 266.7,877.3 336,872.9C405.3,868.5 474.7,878.4 544,886.9C613.3,895.3 682.7,923.5 752,923.5C821.3,923.6 890.7,888.1 960,887C1029.3,886 1098.7,905.4 1168,917.4C1237.3,929.5 1306.7,944.1 1376,959.3C1445.3,974.4 1514.7,1010.9 1584,1008.1C1653.3,1005.3 1722.7,955 1792,942.4C1861.3,929.7 1965.3,933.8 2000,932.1L2000,1080L-80,1080Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="872" android:endX="0" android:endY="1080">
+                <item android:offset="0" android:color="#FF141A35" />
+                <item android:offset="1" android:color="#FF0E1226" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M0,700H1920V1080H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="700" android:endX="0" android:endY="1080">
+                <item android:offset="0" android:color="#000B0E13" />
+                <item android:offset="0.45" android:color="#B30B0E13" />
+                <item android:offset="1" android:color="#FF0B0E13" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>
