@@ -12,7 +12,7 @@ import androidx.tv.material3.Typography
 import androidx.tv.material3.darkColorScheme
 import com.novaos.launcher.R
 
-/** The accent colour. Change it here to recolour focus rings, logo and highlights. */
+/** The accent colour. Change it here to recolour focus rings, logo and highlights; also change @color/accent (banner, app icon). */
 val Accent = Color(0xFF6E8BFF)
 
 object NovaColors {

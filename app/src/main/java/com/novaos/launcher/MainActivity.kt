@@ -31,6 +31,7 @@ import com.novaos.launcher.ui.AppsScreen
 import com.novaos.launcher.ui.ChannelsScreen
 import com.novaos.launcher.ui.HomeScreen
 import com.novaos.launcher.ui.InfoScreen
+import com.novaos.launcher.ui.NovaBackground
 import com.novaos.launcher.ui.NovaColors
 import com.novaos.launcher.ui.NovaTheme
 import com.novaos.launcher.ui.RoomServiceScreen
@@ -131,7 +132,7 @@ private fun NovaApp(
     }
     // The idle screensaver never covers the splash, the setup wizard or live TV.
     val idleAllowed = screen != Screen.Splash && screen != Screen.Setup && screen != Screen.Channels
-    val idleTimeout = (setup?.screensaverMinutes ?: 5) * 60_000L
+    val idleTimeout = config.screensaverMinutes * 60_000L
     LaunchedEffect(idleAllowed, idleTimeout, screensaver) {
         if (!idleAllowed || screensaver) return@LaunchedEffect
         // Predictive back (API 36+) bypasses dispatchKeyEvent, so Back from an exempt screen (live TV) is not counted as input.
@@ -146,6 +147,12 @@ private fun NovaApp(
     }
 
     Box(Modifier.fillMaxSize().background(NovaColors.Background)) {
+        // One shared background: full on the splash (always the mountains, never the hotel photo),
+        // Home adds the moon and its own dim, inner screens dim it ~80%.
+        NovaBackground(if (screen == Screen.Splash) null else config.background)
+        if (screen != Screen.Splash && screen != Screen.Home) {
+            Box(Modifier.fillMaxSize().background(NovaColors.Background.copy(alpha = 0.8f)))
+        }
         when (screen) {
             Screen.Splash -> SplashScreen(onFinished = { screen = if (setup == null) Screen.Setup else Screen.Home })
             Screen.Setup -> SetupScreen(config, setup, onDone = { setup = it; screen = Screen.Home }, onCancel = { screen = Screen.Settings })

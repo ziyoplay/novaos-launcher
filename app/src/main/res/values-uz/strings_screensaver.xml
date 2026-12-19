@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ss_feels_like">%1$s kabi seziladi</string>
+    <string name="ss_today_temperature">Bugungi harorat</string>
+    <string name="ss_tomorrow_day">ertaga kunduzi %1$s</string>
+    <string name="ss_alarm">Budilnik: %1$s</string>
+    <string name="wx_clear">Ochiq osmon</string>
+    <string name="wx_mostly_clear">Asosan ochiq</string>
+    <string name="wx_partly_cloudy">Qisman bulutli</string>
+    <string name="wx_overcast">Bulutli</string>
+    <string name="wx_fog">Tuman</string>
+    <string name="wx_drizzle">Shivalama yomg‘ir</string>
+    <string name="wx_rain">Yomg‘ir</string>
+    <string name="wx_snow">Qor</string>
+    <string name="wx_storm">Momaqaldiroq</string>
+</resources>

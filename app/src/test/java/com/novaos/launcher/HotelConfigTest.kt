@@ -70,6 +70,37 @@ class HotelConfigTest {
         parseHotelConfig(minimal.replace("\"wifi\"", """"roomService": {"categories": [{"name": "D", "items": [{"name": "Tea", "price": 9.90}]}]}, "wifi""""))
     }
 
+    @Test
+    fun `screensaver settings default to 5 minutes and 23-00 to 07-00`() {
+        val config = parseHotelConfig(minimal)
+        assertEquals(5, config.screensaverMinutes)
+        assertEquals(23 * 60, config.nightFrom)
+        assertEquals(7 * 60, config.nightTo)
+    }
+
+    @Test
+    fun `screensaver settings are read from the config`() {
+        val config = parseHotelConfig(minimal.replace("\"wifi\"", """"screensaverMinutes": 10, "nightFrom": "22:30", "nightTo": "06:15", "wifi""""))
+        assertEquals(10, config.screensaverMinutes)
+        assertEquals(22 * 60 + 30, config.nightFrom)
+        assertEquals(6 * 60 + 15, config.nightTo)
+    }
+
+    @Test
+    fun `night times may have a one-digit hour`() {
+        assertEquals(7 * 60, parseHotelConfig(minimal.replace("\"wifi\"", """"nightTo": "7:00", "wifi"""")).nightTo)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `malformed night time fails loudly`() {
+        parseHotelConfig(minimal.replace("\"wifi\"", """"nightFrom": "11pm", "wifi""""))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `non-positive screensaver timeout fails loudly`() {
+        parseHotelConfig(minimal.replace("\"wifi\"", """"screensaverMinutes": 0, "wifi""""))
+    }
+
     @Test(expected = JSONException::class)
     fun `missing required field fails loudly`() {
         parseHotelConfig(minimal.replace("\"hotelName\": \"H\",", ""))

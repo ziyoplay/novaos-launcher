@@ -167,14 +167,11 @@ fun HomeScreen(config: HotelConfig, onOpen: (Screen) -> Unit) {
     }
 }
 
+/** Home's extras over the shared [NovaBackground] drawn by the app: the moon (not over a hotel photo) and the bottom dim. */
 @Composable
 private fun HomeBackground(path: String?) {
     val modifier = Modifier.fillMaxSize()
-    if (path == null) {
-        Image(painterResource(R.drawable.bg_evening), null, modifier, contentScale = ContentScale.Crop)
-    } else {
-        rememberAssetBitmap(path)?.let { Image(it, null, modifier, contentScale = ContentScale.Crop) }
-    }
+    if (path == null) Image(painterResource(R.drawable.bg_moon), null, modifier, contentScale = ContentScale.Crop)
     Box(
         modifier.background(
             Brush.verticalGradient(

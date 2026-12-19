@@ -21,6 +21,11 @@ data class HotelConfig(
     /** XMLTV programme guide; when null, the url-tvg attribute of the playlist is used. */
     val epgUrl: String?,
     val webhookUrl: String?,
+    /** Idle minutes before the in-app screensaver. */
+    val screensaverMinutes: Int,
+    /** Night screensaver window in minutes since midnight; it may cross midnight (23:00–07:00). */
+    val nightFrom: Int,
+    val nightTo: Int,
     val messages: List<Message>,
     val today: List<TodayEvent>,
     val roomService: RoomServiceMenu,
@@ -71,6 +76,9 @@ fun parseHotelConfig(json: String): HotelConfig {
         playlistUrl = root.optStringOrNull("playlistUrl"),
         epgUrl = root.optStringOrNull("epgUrl"),
         webhookUrl = root.optStringOrNull("webhookUrl"),
+        screensaverMinutes = root.optInt("screensaverMinutes", 5).also { require(it > 0) { "screensaverMinutes must be positive: $it" } },
+        nightFrom = root.minuteOfDay("nightFrom", "23:00"),
+        nightTo = root.minuteOfDay("nightTo", "07:00"),
         messages = root.optJSONArray("messages").objects { Message(it.getString("title"), it.optString("text", "")) },
         today = root.optJSONArray("today").objects {
             TodayEvent(it.optString("time", ""), it.getString("title"), it.optString("place", ""))
@@ -98,6 +106,13 @@ fun parseHotelConfig(json: String): HotelConfig {
 }
 
 private fun infoItem(o: JSONObject) = InfoItem(o.getString("title"), o.optString("subtitle", ""), o.optString("details", ""))
+
+/** "HH:mm" (or "H:mm") to minutes since midnight; a malformed value fails loudly, naming the key. */
+private fun JSONObject.minuteOfDay(key: String, default: String): Int {
+    val time = (optStringOrNull(key) ?: default).trim()
+    require(Regex("([01]?[0-9]|2[0-3]):[0-5][0-9]").matches(time)) { "$key must be HH:mm: $time" }
+    return time.substringBefore(':').toInt() * 60 + time.substringAfter(':').toInt()
+}
 
 /** Absent, JSON null and blank strings all mean "not set". */
 private fun JSONObject.optStringOrNull(key: String): String? =

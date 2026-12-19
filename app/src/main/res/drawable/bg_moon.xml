@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The moon of the home screen; same 1920x1080 viewport as bg_evening, so both crop alike. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="1920dp"
+    android:height="1080dp"
+    android:viewportWidth="1920"
+    android:viewportHeight="1080">
+    <!-- Moon in the empty header gap between the hotel name and the weather (not behind the Wi-Fi card). -->
+    <path android:pathData="M950,120m-200,0a200,200 0 1,0 400,0a200,200 0 1,0 -400,0">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="950" android:centerY="120" android:gradientRadius="200">
+                <item android:offset="0" android:color="#66E6E4FF" />
+                <item android:offset="0.2" android:color="#33B4C0FF" />
+                <item android:offset="0.5" android:color="#14B4C0FF" />
+                <item android:offset="1" android:color="#00B4C0FF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <group android:translateX="950" android:translateY="120" android:rotation="-30" android:scaleX="0.7" android:scaleY="0.7">
+        <path android:fillColor="#FFF6EED8" android:pathData="M15.3,-45.5A48,48 0 1,0 15.3,45.5A46,46 0 0,1 15.3,-45.5Z" />
+    </group>
+</vector>

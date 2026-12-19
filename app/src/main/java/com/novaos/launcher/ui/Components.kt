@@ -13,7 +13,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -35,8 +35,10 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -156,6 +158,17 @@ fun rememberAssetBitmap(path: String?): ImageBitmap? {
     return bitmap
 }
 
+/** The shared background: the evening sky with stars and mountains, or the hotel photo from the config. */
+@Composable
+fun NovaBackground(photo: String?) {
+    val modifier = Modifier.fillMaxSize()
+    if (photo == null) {
+        Image(painterResource(R.drawable.bg_evening), null, modifier, contentScale = ContentScale.Crop)
+    } else {
+        rememberAssetBitmap(photo)?.let { Image(it, null, modifier, contentScale = ContentScale.Crop) }
+    }
+}
+
 /** Starts an activity; false if the TV has none for this intent. */
 private fun Context.startSafely(intent: Intent): Boolean = try {
     startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -183,7 +196,6 @@ fun ScreenScaffold(
     Column(
         modifier
             .fillMaxSize()
-            .background(NovaColors.Background)
             .padding(horizontal = SafeHorizontal, vertical = SafeVertical),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -225,7 +225,8 @@ private fun ChannelBrowser(title: String, channels: List<Channel>, epgUrl: Strin
     // Where the preview frame is, relative to the Box below; the video is laid out there unless fullscreen.
     var origin by remember { mutableStateOf(Offset.Zero) }
     var frame by remember { mutableStateOf(Rect.Zero) }
-    Box(Modifier.fillMaxSize().background(NovaColors.Background).onGloballyPositioned { origin = it.positionInRoot() }) {
+    // Transparent over the shared background; fullscreen video gets a solid frame around letterboxed streams.
+    Box(Modifier.fillMaxSize().then(if (fullscreen) Modifier.background(NovaColors.Background) else Modifier).onGloballyPositioned { origin = it.positionInRoot() }) {
         if (!fullscreen) {
             ScreenScaffold(title) {
                 Row(Modifier.fillMaxSize()) {

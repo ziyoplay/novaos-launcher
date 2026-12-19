@@ -43,6 +43,7 @@ fun HotelConfig.toSetup() = Setup(
         "NONE", "OPEN", "NOPASS" -> OPEN_WIFI
         else -> "WPA"
     },
+    screensaverMinutes,
 )
 
 /** Wizard values win; everything else (menu, spa, city, playlist, weather...) stays from the JSON. */
@@ -53,6 +54,7 @@ fun HotelConfig.withSetup(setup: Setup?): HotelConfig = if (setup == null) this 
     checkoutTime = setup.checkoutTime,
     receptionPhone = setup.receptionPhone,
     wifi = Wifi(setup.wifiSsid, setup.wifiPassword, setup.wifiSecurity),
+    screensaverMinutes = setup.screensaverMinutes,
 )
 
 fun isValidCheckout(time: String) = Regex("([01][0-9]|2[0-3]):[0-5][0-9]").matches(time.trim())

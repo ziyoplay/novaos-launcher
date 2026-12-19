@@ -283,7 +283,6 @@ private fun WizardFrame(counter: String, step: Int?, content: @Composable Column
     Column(
         Modifier
             .fillMaxSize()
-            .background(NovaColors.Background)
             .padding(horizontal = SafeHorizontal, vertical = SafeVertical),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

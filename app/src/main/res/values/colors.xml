@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="nova_background">#0B0E13</color>
+    <!-- XML twin of Accent in Theme.kt (vector drawables cannot read a Kotlin constant): change both together. -->
+    <color name="accent">#6E8BFF</color>
 </resources>

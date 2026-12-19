@@ -32,6 +32,7 @@ class SetupTest {
         assertEquals("11:00", config.checkoutTime)
         assertEquals("+998", config.receptionPhone)
         assertEquals(Wifi("Guest", "", OPEN_WIFI), config.wifi)
+        assertEquals(10, config.screensaverMinutes)
         assertEquals("http://x/p.m3u", config.playlistUrl)
         assertEquals(json.spa, config.spa)
         assertEquals(json.roomService, config.roomService)
@@ -41,6 +42,12 @@ class SetupTest {
     @Test
     fun `config round-trips through the wizard`() {
         assertEquals(json, json.withSetup(json.toSetup()))
+    }
+
+    @Test
+    fun `the wizard starts from the config's screensaver timeout`() {
+        assertEquals(5, json.toSetup().screensaverMinutes)
+        assertEquals(15, json.copy(screensaverMinutes = 15).toSetup().screensaverMinutes)
     }
 
     @Test

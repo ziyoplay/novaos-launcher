@@ -19,6 +19,9 @@
   "playlistUrl": "https://example.com/playlist.m3u",
   "epgUrl": null,
   "webhookUrl": null,
+  "screensaverMinutes": 5,
+  "nightFrom": "23:00",
+  "nightTo": "07:00",
   "messages": [
     { "title": "Добро пожаловать!", "text": "Рады видеть вас в нашем отеле. Ресепшн работает круглосуточно." },
     { "title": "Завтрак", "text": "Завтрак в ресторане на 1 этаже с 7:00 до 10:30." }

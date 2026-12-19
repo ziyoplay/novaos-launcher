@@ -33,7 +33,8 @@ fun SplashScreen(onFinished: () -> Unit) {
         delay(150)
         onFinished()
     }
-    Box(Modifier.fillMaxSize().background(NovaColors.Background), contentAlignment = Alignment.Center) {
+    // Transparent: the mountains are the app's shared background behind it.
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             NovaLogo(72.dp)
             Spacer(Modifier.height(20.dp))
