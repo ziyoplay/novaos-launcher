@@ -3,4 +3,5 @@
     <string name="info_spa_title">Спа и услуги</string>
     <string name="info_city_title">Город</string>
     <string name="info_empty">Здесь пока ничего нет</string>
+    <string name="info_spa_book">Запись: наберите %1$s на телефоне в номере</string>
 </resources>

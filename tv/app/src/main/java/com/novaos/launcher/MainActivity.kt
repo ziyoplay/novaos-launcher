@@ -252,8 +252,8 @@ private fun NovaApp(
             Screen.RoomService -> RoomServiceScreen(config)
             Screen.Channels -> ChannelsScreen(config)
             Screen.Apps -> AppsScreen(config.roomNumber)
-            Screen.Spa -> InfoScreen(Screen.Spa, config.spa)
-            Screen.City -> InfoScreen(Screen.City, config.city)
+            Screen.Spa -> InfoScreen(Screen.Spa, config)
+            Screen.City -> InfoScreen(Screen.City, config)
             Screen.Messages -> MessagesScreen(room, onRead = { readThrough = maxOf(readThrough, it) })
         }
         // Drawn above the screen without taking focus, so focus is where it was once a key closes it.

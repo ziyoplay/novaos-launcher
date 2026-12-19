@@ -3,4 +3,5 @@
     <string name="info_spa_title">Spa &amp; services</string>
     <string name="info_city_title">City</string>
     <string name="info_empty">Nothing here yet</string>
+    <string name="info_spa_book">To book, dial %1$s on the room phone</string>
 </resources>
