@@ -84,6 +84,7 @@ fun NovaTile(
     focusedColor: Color = color,
     idleBorder: Boolean = true,
     idleBorderColor: Color = NovaColors.Border,
+    focusedBorderColor: Color = Accent,
     content: @Composable BoxScope.() -> Unit,
 ) {
     Surface(
@@ -101,8 +102,8 @@ fun NovaTile(
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f),
         border = ClickableSurfaceDefaults.border(
             border = if (idleBorder) Border(BorderStroke(1.dp, idleBorderColor), shape = shape) else Border.None,
-            focusedBorder = Border(BorderStroke(2.dp, Accent), shape = shape),
-            pressedBorder = Border(BorderStroke(2.dp, Accent), shape = shape),
+            focusedBorder = Border(BorderStroke(2.dp, focusedBorderColor), shape = shape),
+            pressedBorder = Border(BorderStroke(2.dp, focusedBorderColor), shape = shape),
         ),
         glow = ClickableSurfaceDefaults.glow(
             focusedGlow = Glow(elevationColor = Color.Black.copy(alpha = 0.55f), elevation = 12.dp),
@@ -229,7 +230,8 @@ internal fun RoomChip(room: String) {
 /** The accent call-to-action of the mockups ("Заказать в номер"): dark bold text on the accent colour. */
 @Composable
 internal fun AccentButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    NovaTile(onClick, modifier.height(42.dp), shape = RoundedCornerShape(12.dp), color = if (enabled) Accent else NovaColors.SurfaceHigh) {
+    // White ring: an accent ring would vanish on the accent fill.
+    NovaTile(onClick, modifier.height(42.dp), shape = RoundedCornerShape(12.dp), color = if (enabled) Accent else NovaColors.SurfaceHigh, focusedBorderColor = Color.White) {
         Text(
             text,
             Modifier.align(Alignment.Center).padding(horizontal = 18.dp),

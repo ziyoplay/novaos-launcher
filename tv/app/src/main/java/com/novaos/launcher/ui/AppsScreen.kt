@@ -65,7 +65,7 @@ private fun AppsGrid(apps: List<InstalledApp>) {
     var focused by remember { mutableStateOf(false) }
     LazyVerticalGrid(
         columns = GridCells.Fixed(6),
-        contentPadding = PaddingValues(8.dp),
+        contentPadding = PaddingValues(start = 8.dp, top = 8.dp, end = 8.dp, bottom = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(13.5.dp),
         verticalArrangement = Arrangement.spacedBy(13.5.dp),
     ) {

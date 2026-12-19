@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="alarm_keys">▲ ▼ vaqtni o‘zgartiradi, ◀ ▶ — soat yoki daqiqa</string>
+    <string name="alarm_keys">▲ ▼ ustida OK vaqtni o‘zgartiradi</string>
     <string name="alarm_set">%1$s ga yoqish</string>
     <string name="alarm_cancel">O‘chirish</string>
     <string name="alarm_on">Budilnik %1$s da jiringlaydi</string>
@@ -8,4 +8,6 @@
     <string name="alarm_refused">Televizor budilnikka ruxsat bermadi. Qabulxonadan qo‘ng‘iroq qilishni so‘rang.</string>
     <string name="alarm_warning">Televizor o‘chirilgan yoki kutish rejimida bo‘lsa, budilnik ishlamasligi mumkin. Qabulxona budilnik vaqtini ko‘radi va xonangizga qo‘ng‘iroq qilishi mumkin.</string>
     <string name="alarm_stop">O‘chirish</string>
+    <string name="alarm_up">Kechroq</string>
+    <string name="alarm_down">Ertaroq</string>
 </resources>

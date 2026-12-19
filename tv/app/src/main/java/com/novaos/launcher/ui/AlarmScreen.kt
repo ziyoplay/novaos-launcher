@@ -5,6 +5,7 @@ import android.media.AudioManager
 import android.media.RingtoneManager
 import android.media.ToneGenerator
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -12,8 +13,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,15 +29,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -53,7 +51,7 @@ import kotlinx.coroutines.delay
 
 private fun hhmm(minutes: Int) = String.format(Locale.US, "%02d:%02d", minutes / 60, minutes % 60)
 
-/** Wake-up alarm: the time is set with ▲▼ on the hour and minute fields, then switched on or off. */
+/** Wake-up alarm: the time is set with the ▲ ▼ buttons of the hour and minute fields, then switched on or off. */
 @Composable
 fun AlarmScreen(config: HotelConfig) {
     val context = LocalContext.current
@@ -107,30 +105,34 @@ fun AlarmScreen(config: HotelConfig) {
     }
 }
 
-/** A focusable two-digit field: ▲ adds one step, ▼ takes one away. */
+/**
+ * Two digits with ▲ above and ▼ below. OK on an arrow steps the value; the arrows are plain buttons,
+ * so up/down still move focus on to "Switch on" and the back button.
+ */
 @Composable
-private fun TimeField(value: Int, modifier: Modifier = Modifier, onStep: (Int) -> Unit) {
-    NovaTile(
-        onClick = {},
-        modifier = modifier
-            .width(120.dp)
-            .onPreviewKeyEvent {
-                val step = when (it.key) { Key.DirectionUp -> 1; Key.DirectionDown -> -1; else -> 0 }
-                if (step != 0 && it.type == KeyEventType.KeyDown) onStep(step)
-                step != 0
-            },
-        shape = RoundedCornerShape(16.5.dp),
-        color = NovaColors.Surface.copy(alpha = 0.9f),
-        focusedColor = NovaColors.SurfaceFocus,
-        idleBorderColor = Color.White.copy(alpha = 0.08f),
-    ) {
+private fun TimeField(value: Int, upModifier: Modifier = Modifier, onStep: (Int) -> Unit) {
+    val shape = RoundedCornerShape(16.5.dp)
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        StepButton(0f, stringResource(R.string.alarm_up), upModifier) { onStep(1) }
         Text(
             String.format(Locale.US, "%02d", value),
-            Modifier.fillMaxWidth().padding(vertical = 6.dp),
+            Modifier
+                .width(120.dp)
+                .background(NovaColors.Surface.copy(alpha = 0.9f), shape)
+                .border(1.dp, Color.White.copy(alpha = 0.08f), shape)
+                .padding(vertical = 6.dp),
             style = PageTitle.copy(fontSize = 60.sp),
             color = Color.White,
             textAlign = TextAlign.Center,
         )
+        StepButton(180f, stringResource(R.string.alarm_down)) { onStep(-1) }
+    }
+}
+
+@Composable
+private fun StepButton(rotation: Float, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    RoundButton(onClick, modifier) {
+        Image(painterResource(R.drawable.ic_chevron_up), label, Modifier.size(16.5.dp).rotate(rotation))
     }
 }
 
