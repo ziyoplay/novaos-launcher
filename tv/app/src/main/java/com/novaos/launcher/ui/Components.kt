@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.BitmapFactory
 import android.text.format.DateFormat
 import android.widget.Toast
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -98,19 +99,20 @@ fun NovaTile(
     )
 }
 
-/** NovaOS logo: a ring with a pulsing dot in the middle. */
+/** NovaOS logo: a ring with a pulsing dot in the middle; geometry of the boot mockup (96 px: ring r40 stroke 6, dot r13). */
 @Composable
 fun NovaLogo(size: Dp = 32.dp, modifier: Modifier = Modifier, color: Color = Accent) {
+    // 0 → 1 → 0 over 1.8 s: the dot grows to 1.35 and fades to 0.6 at the peak.
     val pulse by rememberInfiniteTransition(label = "logo").animateFloat(
-        initialValue = 0.6f,
+        initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse),
         label = "dot",
     )
     Canvas(modifier.size(size)) {
-        val stroke = this.size.minDimension * 0.13f
-        drawCircle(color, radius = this.size.minDimension / 2 - stroke / 2, style = Stroke(stroke))
-        drawCircle(color.copy(alpha = pulse), radius = this.size.minDimension * 0.15f * (0.8f + 0.2f * pulse))
+        val unit = this.size.minDimension / 96f
+        drawCircle(color, radius = 40 * unit, style = Stroke(6 * unit))
+        drawCircle(color.copy(alpha = 1f - 0.4f * pulse), radius = 13 * unit * (1f + 0.35f * pulse))
     }
 }
 

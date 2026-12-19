@@ -5,4 +5,5 @@
     <string name="config_error">Could not read hotel_config.json: %1$s</string>
     <string name="action_unavailable">Not available on this TV</string>
     <string name="screensaver_name">NovaOS: clock and weather</string>
+    <string name="splash_version">Version %1$s</string>
 </resources>
