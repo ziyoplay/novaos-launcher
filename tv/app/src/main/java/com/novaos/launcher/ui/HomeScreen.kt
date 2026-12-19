@@ -63,10 +63,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.novaos.launcher.HotelConfig
@@ -186,10 +186,6 @@ private fun HomeBackground(path: String?) {
     )
 }
 
-/** Translucent white of the header buttons in the mockup. */
-private val ButtonFill = Color.White.copy(alpha = 0.08f)
-private val ButtonBorder = Color.White.copy(alpha = 0.18f)
-
 /** Unread counter of the Messages button. */
 private val UnreadBadge = Color(0xFFF03E3E)
 
@@ -214,15 +210,7 @@ private fun Header(config: HotelConfig, focusAt: (Int) -> Modifier, onMessages: 
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.width(15.dp))
-            Text(
-                stringResource(R.string.home_room, config.roomNumber),
-                Modifier
-                    .background(Color.White.copy(alpha = 0.12f), CircleShape)
-                    .padding(horizontal = 10.5.dp, vertical = 4.5.dp),
-                style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp),
-                color = NovaColors.Text,
-                maxLines = 1,
-            )
+            RoomChip(config.roomNumber)
         }
         config.weather?.let { WeatherBlock(it) }
         ClockText(style = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 19.5.sp), color = Color.White)
@@ -273,13 +261,6 @@ private fun Header(config: HotelConfig, focusAt: (Int) -> Modifier, onMessages: 
     }
 }
 
-@Composable
-private fun RoundButton(onClick: () -> Unit, modifier: Modifier, content: @Composable () -> Unit) {
-    NovaTile(onClick, modifier.size(36.dp), shape = CircleShape, color = ButtonFill, idleBorderColor = ButtonBorder) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
-    }
-}
-
 /** A menu tile of the mockup: dark glass, the coloured icon square, the label. */
 @Composable
 private fun MenuTile(entry: MenuEntry, tint: Color, modifier: Modifier) {
@@ -288,7 +269,7 @@ private fun MenuTile(entry: MenuEntry, tint: Color, modifier: Modifier) {
         modifier = modifier.height(88.5.dp),
         shape = RoundedCornerShape(13.5.dp),
         color = Color(0xE0151A22),
-        focusedColor = Color(0xF2283040),
+        focusedColor = NovaColors.SurfaceFocus,
         idleBorderColor = Color.White.copy(alpha = 0.08f),
     ) {
         Column(

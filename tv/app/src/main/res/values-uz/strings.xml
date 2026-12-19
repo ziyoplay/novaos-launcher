@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="back">Orqaga</string>
     <string name="back_hint">Orqaga — bosh ekran</string>
     <string name="config_error">hotel_config.json faylini o‘qib bo‘lmadi: %1$s</string>
     <string name="action_unavailable">Bu televizorda mavjud emas</string>

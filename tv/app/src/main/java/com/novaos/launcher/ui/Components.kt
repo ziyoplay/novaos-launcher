@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.BitmapFactory
 import android.text.format.DateFormat
 import android.widget.Toast
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -15,15 +16,21 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -37,24 +44,28 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Glow
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
-import com.novaos.launcher.R
 import com.novaos.launcher.HotelSession
+import com.novaos.launcher.R
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import java.util.Locale
 
 /** Horizontal and vertical TV safe-area padding for every screen. */
 val SafeHorizontal = 48.dp
@@ -192,7 +203,89 @@ fun Context.startOrNotify(vararg intents: Intent) {
     }
 }
 
-/** Layout for every screen except Home: logo + title on the left, back hint + clock on the right. */
+/** Translucent white of the round header buttons in the mockups. */
+internal val ButtonFill = Color.White.copy(alpha = 0.08f)
+internal val ButtonBorder = Color.White.copy(alpha = 0.18f)
+
+@Composable
+internal fun RoundButton(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    NovaTile(onClick, modifier.size(36.dp), shape = CircleShape, color = ButtonFill, idleBorderColor = ButtonBorder) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
+    }
+}
+
+/** "Room 412" chip of the headers. */
+@Composable
+internal fun RoomChip(room: String) {
+    Text(
+        stringResource(R.string.home_room, room),
+        Modifier.background(Color.White.copy(alpha = 0.12f), CircleShape).padding(horizontal = 10.5.dp, vertical = 4.5.dp),
+        style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp),
+        color = NovaColors.Text,
+        maxLines = 1,
+    )
+}
+
+/** The accent call-to-action of the mockups ("Заказать в номер"): dark bold text on the accent colour. */
+@Composable
+internal fun AccentButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    NovaTile(onClick, modifier.height(42.dp), shape = RoundedCornerShape(12.dp), color = if (enabled) Accent else NovaColors.SurfaceHigh) {
+        Text(
+            text,
+            Modifier.align(Alignment.Center).padding(horizontal = 18.dp),
+            style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp),
+            color = if (enabled) NovaColors.Background else NovaColors.TextTertiary,
+            maxLines = 1,
+        )
+    }
+}
+
+/** Screen title of the inner mockups: Manrope 800, 34 px. */
+internal val PageTitle = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 25.5.sp)
+
+/**
+ * Inner screens of the mockups (Settings, Language, Room service): round back button, title and a note,
+ * room chip and clock; padding 36/64/28 px. A null title or room leaves it out.
+ */
+@Composable
+fun PageScaffold(title: String?, room: String?, note: String? = null, content: @Composable ColumnScope.() -> Unit) {
+    // Goes through the dispatcher, so a screen's own BackHandler (an open dialog) still wins.
+    val back = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    Column(
+        Modifier.fillMaxSize().padding(start = SafeHorizontal, end = SafeHorizontal, top = 27.dp, bottom = 21.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        Row(Modifier.height(36.dp), verticalAlignment = Alignment.CenterVertically) {
+            RoundButton({ back?.onBackPressed() }) {
+                Image(painterResource(R.drawable.ic_back), stringResource(R.string.back), Modifier.size(16.5.dp))
+            }
+            title?.let {
+                Spacer(Modifier.width(13.5.dp))
+                Text(it, style = PageTitle, color = NovaColors.Text, maxLines = 1)
+            }
+            note?.let {
+                Spacer(Modifier.width(13.5.dp))
+                Text(
+                    it,
+                    Modifier.weight(1f, fill = false),
+                    style = TextStyle(fontFamily = Inter, fontSize = 12.sp),
+                    color = NovaColors.TextSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.weight(1f))
+            room?.let {
+                RoomChip(it)
+                Spacer(Modifier.width(15.dp))
+            }
+            ClockText(style = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 19.5.sp), color = Color.White)
+        }
+        Column(Modifier.weight(1f).fillMaxWidth(), content = content)
+    }
+}
+
+/** Layout of the TV channels screen (not yet redone to the mockups): logo + title on the left, back hint + clock on the right. */
 @Composable
 fun ScreenScaffold(
     title: String,

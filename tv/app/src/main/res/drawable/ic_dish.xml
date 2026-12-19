@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From the NovaOS mockups (24x24 stroke icon). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M5,13a7,7 0 1,0 14,0a7,7 0 1,0 -14,0M8.5,13a3.5,3.5 0 1,0 7,0a3.5,3.5 0 1,0 -7,0M3 4v6M21 4v16" />
+</vector>

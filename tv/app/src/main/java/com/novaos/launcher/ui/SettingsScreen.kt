@@ -5,12 +5,15 @@ import android.os.Build
 import android.provider.Settings
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,19 +34,21 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.os.LocaleListCompat
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -57,60 +62,76 @@ private val Languages = listOf(
     "tr" to "Türkçe", "de" to "Deutsch", "zh" to "中文", "ar" to "العربية",
 )
 
-private enum class Section(val label: Int) {
-    Language(R.string.settings_language),
-    Picture(R.string.settings_picture),
-    Sound(R.string.settings_sound),
-    Wifi(R.string.settings_wifi),
-    Bluetooth(R.string.settings_bluetooth),
-    SleepTimer(R.string.settings_sleep),
-    Subtitles(R.string.settings_subtitles),
-    About(R.string.settings_about),
+private enum class Section(val label: Int, val icon: Int) {
+    Language(R.string.settings_language, R.drawable.ic_home_language),
+    Picture(R.string.settings_picture, R.drawable.ic_set_picture),
+    Sound(R.string.settings_sound, R.drawable.ic_set_sound),
+    Wifi(R.string.settings_wifi, R.drawable.ic_set_wifi),
+    Bluetooth(R.string.settings_bluetooth, R.drawable.ic_set_bluetooth),
+    SleepTimer(R.string.settings_sleep, R.drawable.ic_set_sleep),
+    Subtitles(R.string.settings_subtitles, R.drawable.ic_set_subtitles),
+    About(R.string.settings_about, R.drawable.ic_set_about),
 }
 
+/** Body text of the mockups: Inter 18 px. */
+private val RowText = TextStyle(fontFamily = Inter, fontSize = 13.5.sp)
+
+// Sizes follow the Settings mockup (1280x720 px canvas) at 0.75 dp per px; only the layout and style: no fake sliders.
 @Composable
 fun SettingsScreen(config: HotelConfig, connection: Int, onSetup: () -> Unit) {
     var selected by remember { mutableStateOf(Section.Language) }
     val firstFocus = remember { FocusRequester() }
-    ScreenScaffold(stringResource(R.string.settings_title)) {
-        Row(Modifier.fillMaxSize()) {
+    PageScaffold(stringResource(R.string.settings_title), config.roomNumber) {
+        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             // focusRestorer: D-pad left from the pane returns to the selected row, not the geometrically nearest one.
-            Column(
-                Modifier.padding(horizontal = 12.dp, vertical = 8.dp).width(250.dp).focusRestorer(firstFocus),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
+            Column(Modifier.width(247.5.dp).focusRestorer(firstFocus), verticalArrangement = Arrangement.spacedBy(4.5.dp)) {
                 Section.entries.forEach { section ->
                     val isSelected = section == selected
+                    val color = if (isSelected) Color.White else NovaColors.TextOnSky
                     NovaTile(
                         onClick = { selected = section },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(42.dp)
+                            .height(40.5.dp)
                             .then(if (section == Section.Language) Modifier.focusRequester(firstFocus) else Modifier)
                             .onFocusChanged { if (it.isFocused) selected = section },
-                        color = if (isSelected) NovaColors.SurfaceHigh else Color.Transparent,
-                        focusedColor = NovaColors.SurfaceHigh,
+                        shape = RoundedCornerShape(10.5.dp),
+                        color = if (isSelected) NovaColors.SurfaceFocus else Color.Transparent,
+                        focusedColor = NovaColors.SurfaceFocus,
                         idleBorder = false,
                     ) {
-                        Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(3.dp, 16.dp).background(if (isSelected) Accent else Color.Transparent, RoundedCornerShape(2.dp)))
-                            Spacer(Modifier.width(10.dp))
-                            SectionIcon(section, if (isSelected) Accent else NovaColors.TextSecondary)
-                            Spacer(Modifier.width(12.dp))
+                        Row(
+                            Modifier.fillMaxSize().padding(horizontal = 13.5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.5.dp),
+                        ) {
+                            Image(painterResource(section.icon), null, Modifier.size(16.5.dp), colorFilter = ColorFilter.tint(color))
                             Text(
                                 stringResource(section.label),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = if (isSelected) NovaColors.Text else NovaColors.TextSecondary,
+                                Modifier.weight(1f),
+                                style = RowText.copy(fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal),
+                                color = color,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
+                            if (section == Section.Language) {
+                                Text(languageName(), style = TextStyle(fontFamily = Inter, fontSize = 12.sp), color = NovaColors.TextTertiary, maxLines = 1)
+                            }
                         }
                     }
                 }
             }
-            Column(Modifier.weight(1f).padding(start = 16.dp, top = 8.dp)) {
-                Text(stringResource(selected.label), style = MaterialTheme.typography.headlineSmall, color = NovaColors.Text)
-                Spacer(Modifier.height(14.dp))
+            val panel = RoundedCornerShape(16.5.dp)
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .background(NovaColors.Surface.copy(alpha = 0.9f), panel)
+                    .border(1.dp, Color.White.copy(alpha = 0.08f), panel)
+                    .padding(horizontal = 24.dp, vertical = 21.dp),
+            ) {
+                Text(stringResource(selected.label), style = PageTitle.copy(fontSize = 21.sp), color = NovaColors.Text)
+                Spacer(Modifier.height(4.5.dp))
                 SectionPane(selected, config, connection, onSetup)
             }
         }
@@ -122,71 +143,79 @@ fun SettingsScreen(config: HotelConfig, connection: Int, onSetup: () -> Unit) {
 private fun SectionPane(section: Section, config: HotelConfig, connection: Int, onSetup: () -> Unit) {
     val context = LocalContext.current
     when (section) {
-        Section.Language -> LanguageGrid(large = false)
+        Section.Language -> {
+            Spacer(Modifier.height(10.dp))
+            LanguageGrid(large = false)
+        }
         Section.Picture -> SystemSettingsHint(R.string.settings_picture_text, Settings.ACTION_DISPLAY_SETTINGS)
         Section.Sound -> SystemSettingsHint(R.string.settings_sound_text, Settings.ACTION_SOUND_SETTINGS)
         Section.Wifi -> {
-            InfoRow(R.string.settings_wifi_network, config.wifi.ssid)
-            InfoRow(R.string.settings_wifi_password, config.wifi.password.ifBlank { "—" })
-            Spacer(Modifier.height(16.dp))
-            SystemSettingsHint(R.string.settings_wifi_text, Settings.ACTION_WIFI_SETTINGS)
+            SystemSettingsHint(R.string.settings_wifi_text, Settings.ACTION_WIFI_SETTINGS) {
+                InfoRow(R.string.settings_wifi_network, config.wifi.ssid)
+                InfoRow(R.string.settings_wifi_password, config.wifi.password.ifBlank { "—" }, last = true)
+            }
         }
         Section.Bluetooth -> SystemSettingsHint(R.string.settings_bluetooth_text, Settings.ACTION_BLUETOOTH_SETTINGS)
         Section.SleepTimer -> SystemSettingsHint(R.string.settings_sleep_text, Settings.ACTION_DREAM_SETTINGS)
         Section.Subtitles -> SystemSettingsHint(R.string.settings_subtitles_text, Settings.ACTION_CAPTIONING_SETTINGS)
         Section.About -> {
             val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
-            InfoRow(R.string.settings_about_hotel, config.hotelName)
-            InfoRow(R.string.settings_about_room, config.roomNumber)
-            InfoRow(R.string.settings_about_server, stringResource(connection))
-            InfoRow(R.string.settings_about_version, version)
-            InfoRow(R.string.settings_about_android, Build.VERSION.RELEASE)
-            InfoRow(R.string.settings_about_model, "${Build.MANUFACTURER} ${Build.MODEL}")
-            Spacer(Modifier.height(16.dp))
-            NovaTile(onClick = onSetup, color = NovaColors.SurfaceHigh) {
-                Text(
-                    stringResource(R.string.pair_server),
-                    modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = NovaColors.Text,
-                )
+            SystemSettingsHint(R.string.settings_about_text, Settings.ACTION_DEVICE_INFO_SETTINGS, extra = {
+                Spacer(Modifier.width(12.dp))
+                NovaTile(onClick = onSetup, Modifier.height(42.dp), shape = RoundedCornerShape(12.dp), color = ButtonFill, idleBorderColor = ButtonBorder) {
+                    Text(
+                        stringResource(R.string.pair_server),
+                        Modifier.align(Alignment.Center).padding(horizontal = 18.dp),
+                        style = RowText.copy(fontWeight = FontWeight.SemiBold),
+                        color = NovaColors.Text,
+                    )
+                }
+            }) {
+                InfoRow(R.string.settings_about_hotel, config.hotelName)
+                InfoRow(R.string.settings_about_room, config.roomNumber)
+                InfoRow(R.string.settings_about_server, stringResource(connection))
+                InfoRow(R.string.settings_about_version, version)
+                InfoRow(R.string.settings_about_android, Build.VERSION.RELEASE)
+                InfoRow(R.string.settings_about_model, "${Build.MANUFACTURER} ${Build.MODEL}", last = true)
             }
-            Spacer(Modifier.height(16.dp))
-            SystemSettingsHint(R.string.settings_about_text, Settings.ACTION_DEVICE_INFO_SETTINGS)
         }
     }
 }
 
-/** An app cannot change these TV settings itself, so it says so and opens the system screen. */
+/** An app cannot change these TV settings itself, so it says so (as the pane subtitle) and opens the system screen. */
 @Composable
-private fun SystemSettingsHint(text: Int, action: String) {
+private fun SystemSettingsHint(
+    text: Int, action: String,
+    extra: @Composable () -> Unit = {},
+    rows: @Composable () -> Unit = {},
+) {
     val context = LocalContext.current
-    Text(
-        stringResource(text),
-        modifier = Modifier.widthIn(max = 520.dp),
-        style = MaterialTheme.typography.bodyLarge,
-        color = NovaColors.TextSecondary,
-    )
-    Spacer(Modifier.height(20.dp))
-    NovaTile(
-        onClick = { context.startOrNotify(Intent(action), Intent(Settings.ACTION_SETTINGS)) },
-        color = NovaColors.SurfaceHigh,
-    ) {
-        Text(
-            stringResource(R.string.settings_open_system),
-            modifier = Modifier.padding(horizontal = 22.dp, vertical = 12.dp),
-            style = MaterialTheme.typography.titleMedium,
-            color = NovaColors.Text,
-        )
+    Text(stringResource(text), Modifier.widthIn(max = 520.dp), style = TextStyle(fontFamily = Inter, fontSize = 12.sp, lineHeight = 17.sp), color = NovaColors.TextSecondary)
+    Spacer(Modifier.height(10.5.dp))
+    rows()
+    Spacer(Modifier.height(18.dp))
+    Row {
+        AccentButton(stringResource(R.string.settings_open_system), { context.startOrNotify(Intent(action), Intent(Settings.ACTION_SETTINGS)) })
+        extra()
     }
 }
 
+/** A row of the mockup pane: label on the left, value on the right, a divider below. */
 @Composable
-private fun InfoRow(label: Int, value: String) {
-    Row(Modifier.padding(vertical = 5.dp)) {
-        Text(stringResource(label), Modifier.width(170.dp), style = MaterialTheme.typography.bodyLarge, color = NovaColors.TextTertiary)
-        Text(value, style = MaterialTheme.typography.titleMedium, color = NovaColors.Text)
+private fun InfoRow(label: Int, value: String, last: Boolean = false) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 10.5.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(label), style = RowText, color = NovaColors.Text)
+        Spacer(Modifier.width(16.dp).weight(1f))
+        Text(value, style = RowText, color = NovaColors.TextOnSky, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
+    if (!last) Box(Modifier.fillMaxWidth().height(1.dp).background(NovaColors.Border))
+}
+
+/** The endonym of the language in effect (English for languages without their own strings). */
+@Composable
+private fun languageName(): String {
+    val current = AppCompatDelegate.getApplicationLocales().get(0)?.language ?: currentLocale().language
+    return Languages.firstOrNull { it.first == current }?.second ?: "English"
 }
 
 @Composable
@@ -257,65 +286,5 @@ internal fun CheckBadge(size: Dp, modifier: Modifier = Modifier) {
             lineTo(w * 0.72f, w * 0.36f)
         }
         drawPath(check, NovaColors.Text, style = Stroke(w * 0.12f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-    }
-}
-
-@Composable
-private fun SectionIcon(section: Section, color: Color) {
-    Canvas(Modifier.size(20.dp)) {
-        val s = size.width
-        val strokeWidth = s * 0.09f
-        val stroke = Stroke(strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        fun p(x: Float, y: Float) = Offset(x * s, y * s)
-        fun box(w: Float, h: Float) = Size(w * s, h * s)
-        fun line(x1: Float, y1: Float, x2: Float, y2: Float) = drawLine(color, p(x1, y1), p(x2, y2), strokeWidth, StrokeCap.Round)
-        when (section) {
-            Section.Language -> { // globe
-                drawCircle(color, s * 0.42f, style = stroke)
-                drawOval(color, p(0.3f, 0.08f), box(0.4f, 0.84f), style = stroke)
-                line(0.08f, 0.5f, 0.92f, 0.5f)
-            }
-            Section.Picture -> { // screen on a stand
-                drawRoundRect(color, p(0.06f, 0.14f), box(0.88f, 0.56f), CornerRadius(s * 0.08f), style = stroke)
-                line(0.3f, 0.86f, 0.7f, 0.86f)
-            }
-            Section.Sound -> { // speaker with waves
-                val speaker = Path().apply {
-                    moveTo(s * 0.08f, s * 0.38f); lineTo(s * 0.26f, s * 0.38f); lineTo(s * 0.46f, s * 0.2f)
-                    lineTo(s * 0.46f, s * 0.8f); lineTo(s * 0.26f, s * 0.62f); lineTo(s * 0.08f, s * 0.62f); close()
-                }
-                drawPath(speaker, color, style = stroke)
-                drawArc(color, -45f, 90f, false, p(0.36f, 0.3f), box(0.4f, 0.4f), style = stroke)
-                drawArc(color, -45f, 90f, false, p(0.16f, 0.1f), box(0.8f, 0.8f), style = stroke)
-            }
-            Section.Wifi -> { // three arcs over a dot, centred at (0.5, 0.84)
-                listOf(0.24f, 0.47f, 0.7f).forEach { r ->
-                    drawArc(color, -135f, 90f, false, p(0.5f - r, 0.84f - r), box(2 * r, 2 * r), style = stroke)
-                }
-                drawCircle(color, s * 0.07f, p(0.5f, 0.84f))
-            }
-            Section.Bluetooth -> { // headphones
-                drawArc(color, 180f, 180f, false, p(0.14f, 0.14f), box(0.72f, 0.72f), style = stroke)
-                drawRoundRect(color, p(0.08f, 0.5f), box(0.22f, 0.36f), CornerRadius(s * 0.07f))
-                drawRoundRect(color, p(0.7f, 0.5f), box(0.22f, 0.36f), CornerRadius(s * 0.07f))
-            }
-            Section.SleepTimer -> { // clock
-                drawCircle(color, s * 0.42f, style = stroke)
-                line(0.5f, 0.5f, 0.5f, 0.26f)
-                line(0.5f, 0.5f, 0.67f, 0.5f)
-            }
-            Section.Subtitles -> { // frame with caption lines
-                drawRoundRect(color, p(0.06f, 0.18f), box(0.88f, 0.64f), CornerRadius(s * 0.1f), style = stroke)
-                line(0.24f, 0.46f, 0.58f, 0.46f)
-                line(0.68f, 0.46f, 0.76f, 0.46f)
-                line(0.24f, 0.62f, 0.4f, 0.62f)
-                line(0.5f, 0.62f, 0.76f, 0.62f)
-            }
-            Section.About -> { // "i" in a circle
-                drawCircle(color, s * 0.42f, style = stroke)
-                drawCircle(color, s * 0.06f, p(0.5f, 0.3f))
-                line(0.5f, 0.46f, 0.5f, 0.72f)
-            }
-        }
     }
 }
