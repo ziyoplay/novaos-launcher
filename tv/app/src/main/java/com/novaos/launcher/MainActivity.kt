@@ -246,7 +246,7 @@ private fun NovaApp(
             Screen.Language -> LanguageScreen()
             Screen.RoomService -> RoomServiceScreen(config)
             Screen.Channels -> ChannelsScreen(config)
-            Screen.Apps -> AppsScreen()
+            Screen.Apps -> AppsScreen(config.roomNumber)
             Screen.Spa -> InfoScreen(Screen.Spa, config.spa)
             Screen.City -> InfoScreen(Screen.City, config.city)
         }
