@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Заставка D — ночной режим</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#000000}</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #000000; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px">
+  <div style="font-family: Manrope, sans-serif; font-weight: 700; font-size: 200px; line-height: 0.95; letter-spacing: -0.04em; color: #8C95A3">23:40</div>
+  <h1 style="margin: 0; font-family: Manrope, sans-serif; font-weight: 500; font-size: 28px; color: #6B7482">Пятница, 11 декабря</h1>
+  <div style="margin-top: 18px; display: flex; align-items: center; gap: 12px; font-size: 22px; color: #7A8392">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#7A8392" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>
+    <span>−1° · Ясно · завтра днём +7°</span>
+  </div>
+  <span style="position: absolute; bottom: 36px; font-size: 15px; color: #7A8392">Будильник на 7:30</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

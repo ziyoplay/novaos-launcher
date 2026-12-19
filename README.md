@@ -1,3 +1,12 @@
+## NovaOS · Этап 3
+
+Открывайте в Android Studio папку [tv](tv). Порядок запуска APK, привязки и проверки без сети описан в [инструкции для эмулятора](tv/EMULATOR.md). Для сервера и панели см. [проверку панели](server/CHECK.md).
+
+Сейчас требуется Android 9 или новее. В APK хранится только начальный адрес сервера. Номер, гость и настройки поступают с сервера. Прежнее описание локального мастера и вебхука ниже относится к версии до переноса.
+
+<details>
+<summary>Предыдущая версия и снимки экранов</summary>
+
 <div align="center">
 
 # 📺 NovaOS
@@ -139,3 +148,5 @@ Kotlin · Jetpack Compose for TV (`tv-material`) · Media3 ExoPlayer (HLS) · ZX
 ## 📄 Fonts
 
 [Inter](licenses/Inter-OFL.txt) and [Manrope](licenses/Manrope-OFL.txt) are used under the SIL Open Font License.
+
+</details>

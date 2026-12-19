@@ -1,0 +1,17 @@
+<resources>
+    <string name="pair_title">Pair this TV</string>
+    <string name="pair_server">Server address</string>
+    <string name="pair_get">Get code</string>
+    <string name="pair_hint">Enter this code in the NovaOS panel</string>
+    <string name="pair_change">Change address</string>
+    <string name="pair_connecting">Connecting…</string>
+    <string name="pair_error">Cannot connect. Check the address and network.</string>
+    <string name="pair_format">Enter an address like http://192.168.1.10:3000</string>
+    <string name="pair_expired">Code expired. Request a new one.</string>
+    <string name="pair_slow">Too many attempts. Try again later.</string>
+    <string name="pair_access">Allow local network access in app settings.</string>
+    <string name="pair_settings">Open settings</string>
+    <string name="pair_left">Time left %1$02d:%2$02d</string>
+    <string name="pair_unavailable">Unavailable</string>
+    <string name="pair_offline">Server offline</string>
+</resources>

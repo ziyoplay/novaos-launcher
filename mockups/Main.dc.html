@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>NovaOS — главный экран номера</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@500;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0E13}
+a{color:#FFFFFF;text-decoration:none}
+button{font:inherit}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #0B0E13; color: #EEF1F6; font-family: Inter, system-ui, sans-serif">
+
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position: absolute; inset: 0" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0D1530"></stop><stop offset="0.45" stop-color="#2B2550"></stop><stop offset="0.62" stop-color="#7A4A5C"></stop></linearGradient>
+      <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B0E13" stop-opacity="0"></stop><stop offset="0.45" stop-color="#0B0E13" stop-opacity="0.85"></stop><stop offset="1" stop-color="#0B0E13"></stop></linearGradient>
+    </defs>
+    <rect width="1280" height="720" fill="url(#sky)"></rect>
+    <g fill="#FFFFFF" opacity="0.7"><circle cx="120" cy="90" r="1.2"></circle><circle cx="340" cy="150" r="1"></circle><circle cx="520" cy="70" r="1.4"></circle><circle cx="690" cy="120" r="1"></circle><circle cx="880" cy="60" r="1.2"></circle><circle cx="1010" cy="170" r="1"></circle><circle cx="1190" cy="110" r="1.3"></circle><circle cx="250" cy="220" r="1"></circle><circle cx="610" cy="200" r="1"></circle></g>
+    <circle cx="640" cy="130" r="34" fill="#F6E7C8" opacity="0.9"></circle>
+    <path d="M0 420 L140 330 L260 390 L400 300 L560 380 L700 320 L860 390 L1000 310 L1140 370 L1280 330 L1280 720 L0 720 Z" fill="#3A2C4E"></path>
+    <path d="M0 460 L180 400 L330 450 L480 390 L650 460 L820 410 L980 460 L1130 400 L1280 450 L1280 720 L0 720 Z" fill="#241D38"></path>
+    <path d="M0 500 L200 470 L420 495 L640 465 L860 500 L1080 470 L1280 495 L1280 720 L0 720 Z" fill="#161526"></path>
+    <rect y="300" width="1280" height="420" fill="url(#shade)"></rect>
+  </svg>
+
+  <div style="position: relative; height: 100%; box-sizing: border-box; padding: 36px 64px 28px; display: flex; flex-direction: column; justify-content: space-between">
+
+    <header style="display: flex; justify-content: space-between; align-items: center">
+      <div style="display: flex; align-items: center; gap: 14px">
+        <div style="width: 44px; height: 44px; border-radius: 12px; border: 2px dashed #8C95A3; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #B8C0CC">лого</div>
+        <span style="font-family: Manrope, sans-serif; font-weight: 800; font-size: 22px">[Название отеля]</span>
+        <span style="margin-left: 6px; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,0.12); font-size: 16px; font-weight: 600">Номер 412</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 22px; font-size: 18px; color: #D5DAE2">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D5DAE2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 11.1 3.5 3.5 0 0 0 7 18z"></path></svg>
+          <span><b style="color: #FFFFFF; font-weight: 600">+4°</b> Облачно</span>
+        </div>
+        <span style="font-family: Manrope, sans-serif; font-weight: 700; font-size: 26px; color: #FFFFFF">10:40</span>
+        <button aria-label="Сообщения: 1 новое" style="position: relative; width: 48px; height: 48px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; cursor: pointer">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>
+          <span style="position: absolute; top: -2px; right: -2px; min-width: 20px; height: 20px; border-radius: 10px; background: #F03E3E; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">1</span>
+        </button>
+        <a href="Settings.dc.html" aria-label="Настройки" style="width: 48px; height: 48px; box-sizing: border-box; border-radius: 24px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"></path><circle cx="16" cy="6" r="2"></circle><circle cx="10" cy="12" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg>
+        </a>
+        <a href="Language.dc.html" aria-label="Язык: русский. Сменить язык" style="text-decoration: none; box-sizing: border-box; height: 48px; padding: 0 16px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); color: #FFFFFF; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>
+          RU
+        </a>
+      </div>
+    </header>
+
+    <section style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 22px; color: #D5DAE2">Добро пожаловать,</span>
+        <h1 style="margin: 0; font-family: Manrope, sans-serif; font-weight: 800; font-size: 60px; line-height: 1.1; letter-spacing: -0.02em">[Имя гостя]</h1>
+        <span style="font-size: 18px; color: #D5DAE2">Вторник, 8 декабря · Выезд до [12:00]</span>
+      </div>
+      <div style="box-sizing: border-box; padding: 16px 20px; border-radius: 18px; background: rgba(11,14,19,0.72); border: 1px solid rgba(255,255,255,0.12); display: flex; align-items: center; gap: 18px">
+        <div style="display: flex; flex-direction: column; gap: 8px; width: 230px">
+          <div style="display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0"></path><path d="M5.5 12.5a10 10 0 0 1 13 0"></path><path d="M9 16a5 5 0 0 1 6 0"></path><circle cx="12" cy="19.5" r="1" fill="{{accent}}"></circle></svg>
+            Wi‑Fi для гостей
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 16px"><span style="color: #B8C0CC">Сеть</span><span style="font-weight: 600">[Hotel_Guest]</span></div>
+          <div style="display: flex; justify-content: space-between; font-size: 16px"><span style="color: #B8C0CC">Пароль</span><span style="font-weight: 600">[пароль]</span></div>
+        </div>
+        <div style="width: 84px; height: 84px; border-radius: 10px; background: #FFFFFF; color: #0B0E13; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 11px; font-weight: 600; line-height: 1.2">QR-код<br>Wi‑Fi</div>
+      </div>
+    </section>
+
+    <section aria-label="Меню отеля" style="display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-size: 20px; font-weight: 600">Меню</h2>
+        <span style="font-size: 16px; color: #B8C0CC">{{hint}}</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 18px">
+        <a href="Channels.dc.html" style="{{s0}}"><span style="{{i0}}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="2"></rect><path d="M8 3l4 4 4-4"></path></svg></span>ТВ-каналы</a>
+        <a href="RoomService.dc.html" style="{{s1}}"><span style="{{i1}}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18"></path><path d="M5 18a7 7 0 0 1 14 0"></path><path d="M12 11V8M10 8h4"></path></svg></span>Рум-сервис</a>
+        <button onClick="{{p2}}" style="{{s2}}"><span style="{{i2}}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-5-2-8-6-8-11 4 0 7 2 8 5 1-3 4-5 8-5 0 5-3 9-8 11z"></path></svg></span>Спа и услуги</button>
+        <button onClick="{{p3}}" style="{{s3}}"><span style="{{i3}}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"></circle><path d="M12 10v3l2 2M5 4L3 6M19 4l2 2"></path></svg></span>Будильник</button>
+        <button onClick="{{p4}}" style="{{s4}}"><span style="{{i4}}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></span>Город</button>
+        <button onClick="{{p5}}" style="{{s5}}"><span style="{{i5}}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"></path><path d="M3 12a8 8 0 0 1 8 8M3 16a4 4 0 0 1 4 4"></path></svg></span>С телефона</button>
+        <button onClick="{{p6}}" style="{{s6}}"><span style="{{i6}}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"></rect><rect x="14" y="4" width="6" height="6" rx="1.5"></rect><rect x="4" y="14" width="6" height="6" rx="1.5"></rect><rect x="14" y="14" width="6" height="6" rx="1.5"></rect></svg></span>Приложения</button>
+      </div>
+    </section>
+
+    <section aria-label="Сегодня в отеле" style="display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 20px; font-weight: 600">Сегодня в отеле</h2>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px">
+        <div style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: rgba(28,35,48,0.9); border: 1px solid #2A313D">
+          <span style="width: 44px; height: 44px; flex: none; border-radius: 22px; background: #F59F00; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B0E13" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 11h13a3 3 0 0 1 0 6h-1M4 11v4a5 5 0 0 0 5 5h3a5 5 0 0 0 5-5v-4M8 3v4M12 3v4"></path></svg></span>
+          <div style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 17px">Завтрак</b><span style="font-size: 15px; color: #B8C0CC">[7:00–10:30] · Ресторан, [этаж]</span></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: rgba(28,35,48,0.9); border: 1px solid #2A313D">
+          <span style="width: 44px; height: 44px; flex: none; border-radius: 22px; background: #12B886; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B0E13" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 16c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M2 20c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M8 12V5a2 2 0 0 1 4 0M16 12V5a2 2 0 0 0-4 0"></path></svg></span>
+          <div style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 17px">Бассейн и спа</b><span style="font-size: 15px; color: #B8C0CC">Открыто до [22:00]</span></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: rgba(28,35,48,0.9); border: 1px solid #2A313D">
+          <span style="width: 44px; height: 44px; flex: none; border-radius: 22px; background: #74C0FC; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B0E13" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14v-5l-2-5H7l-2 5z"></path><path d="M5 12h14"></path><circle cx="8" cy="17" r="1.5"></circle><circle cx="16" cy="17" r="1.5"></circle></svg></span>
+          <div style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 17px">Трансфер в аэропорт</b><span style="font-size: 15px; color: #B8C0CC">Заказ через ресепшн</span></div>
+        </div>
+      </div>
+    </section>
+
+    <footer style="display: flex; justify-content: space-between; font-size: 14px; color: #B8C0CC">
+      <span>Ресепшн: наберите <b style="color: #FFFFFF">[0]</b> на телефоне в номере</span>
+      <span><b style="color: #FFFFFF">← →</b> выбор   <b style="color: #FFFFFF">OK</b> открыть</span>
+    </footer>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6E8BFF","options":["#6E8BFF","#2EC4A6","#F0A23B","#E26D8E"]},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { focused: 0 }; }
+  renderVals() {
+    const accent = this.props.accent ?? '#6E8BFF';
+    const tints = ['#4C6EF5', '#E8590C', '#12B886', '#F59F00', '#7950F2', '#1C7ED6', '#5C677D'];
+    const hints = ['Эфирное и спутниковое ТВ', 'Заказ еды и напитков в номер', 'Спа, прачечная, трансфер', 'Звонок-побудка от ресепшн', 'Что посмотреть и где поесть рядом', 'Видео с телефона на телевизор', 'Все установленные приложения'];
+    const v = { accent, hint: hints[this.state.focused] };
+    tints.forEach((tint, i) => {
+      const on = i === this.state.focused;
+      v['p' + i] = () => this.setState({ focused: i });
+      v['s' + i] = 'height: 118px; border-radius: 18px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 0 8px; box-sizing: border-box; color: #FFFFFF; font-size: 16px; font-weight: 500; white-space: nowrap; transition: transform .15s; '
+        + (on ? `background: rgba(40,48,64,0.95); border: 2px solid ${accent}; transform: scale(1.08); box-shadow: 0 12px 32px rgba(0,0,0,.55)` : 'background: rgba(21,26,34,0.88); border: 2px solid rgba(255,255,255,0.08)');
+      v['i' + i] = `width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: ${tint}`;
+    });
+    return v;
+  }
+}
+</script>
+</body>
+</html>

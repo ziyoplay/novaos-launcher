@@ -1,0 +1,17 @@
+<resources>
+    <string name="pair_title">Привязка телевизора</string>
+    <string name="pair_server">Адрес сервера</string>
+    <string name="pair_get">Получить код</string>
+    <string name="pair_hint">Введите код в панели NovaOS</string>
+    <string name="pair_change">Изменить адрес</string>
+    <string name="pair_connecting">Подключаемся…</string>
+    <string name="pair_error">Нет связи. Проверьте адрес и сеть.</string>
+    <string name="pair_format">Введите адрес вида http://192.168.1.10:3000</string>
+    <string name="pair_expired">Срок кода истёк. Получите новый код.</string>
+    <string name="pair_slow">Слишком много попыток. Повторите позже.</string>
+    <string name="pair_access">Разрешите доступ к локальной сети в настройках приложения.</string>
+    <string name="pair_settings">Открыть настройки</string>
+    <string name="pair_left">Осталось %1$02d:%2$02d</string>
+    <string name="pair_unavailable">Нет в наличии</string>
+    <string name="pair_offline">Нет связи с сервером</string>
+</resources>

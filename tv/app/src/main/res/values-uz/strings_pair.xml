@@ -1,0 +1,17 @@
+<resources>
+    <string name="pair_title">Televizorni ulash</string>
+    <string name="pair_server">Server manzili</string>
+    <string name="pair_get">Kod olish</string>
+    <string name="pair_hint">Kodni NovaOS paneliga kiriting</string>
+    <string name="pair_change">Manzilni o‘zgartirish</string>
+    <string name="pair_connecting">Ulanmoqda…</string>
+    <string name="pair_error">Aloqa yo‘q. Manzil va tarmoqni tekshiring.</string>
+    <string name="pair_format">http://192.168.1.10:3000 kabi manzil kiriting</string>
+    <string name="pair_expired">Kod muddati tugadi. Yangi kod oling.</string>
+    <string name="pair_slow">Urinishlar ko‘p. Keyinroq takrorlang.</string>
+    <string name="pair_access">Ilova sozlamalarida mahalliy tarmoqqa ruxsat bering.</string>
+    <string name="pair_settings">Sozlamalarni ochish</string>
+    <string name="pair_left">Qolgan vaqt %1$02d:%2$02d</string>
+    <string name="pair_unavailable">Mavjud emas</string>
+    <string name="pair_offline">Server bilan aloqa yo‘q</string>
+</resources>

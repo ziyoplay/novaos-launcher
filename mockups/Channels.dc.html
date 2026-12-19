@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>NovaOS — ТВ-каналы</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0E13}
+a{color:#FFFFFF;text-decoration:none}
+button{font:inherit}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #0B0E13; color: #EEF1F6; font-family: Inter, system-ui, sans-serif">
+  <svg width="1280" height="720" viewBox="0 0 1280 720" style="position: absolute; inset: 0" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0D1530"></stop><stop offset="1" stop-color="#2B2550"></stop></linearGradient></defs><rect width="1280" height="720" fill="url(#cg)"></rect><path d="M0 560 L180 500 L330 550 L480 490 L650 560 L820 510 L980 560 L1130 500 L1280 550 L1280 720 L0 720 Z" fill="#241D38"></path><rect width="1280" height="720" fill="#0B0E13" opacity="0.82"></rect></svg>
+
+  <div style="position: relative; height: 100%; box-sizing: border-box; padding: 36px 64px 28px; display: flex; flex-direction: column; gap: 22px">
+    <header style="display: flex; justify-content: space-between; align-items: center">
+      <div style="display: flex; align-items: center; gap: 18px">
+        <a href="Main.dc.html" aria-label="Назад" style="width: 48px; height: 48px; border-radius: 24px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+        <h1 style="margin: 0; font-family: Manrope, sans-serif; font-weight: 800; font-size: 34px">ТВ-каналы</h1>
+        <span style="font-size: 16px; color: #B8C0CC">[48] каналов</span>
+      </div>
+      <span style="font-family: Manrope, sans-serif; font-weight: 700; font-size: 26px">10:40</span>
+    </header>
+
+    <div style="flex: 1; min-height: 0; display: flex; gap: 28px">
+      <div role="listbox" aria-label="Каналы" style="width: 520px; flex: none; display: flex; flex-direction: column; gap: 6px">
+        <sc-for list="{{channels}}" as="c" hint-placeholder-count="7">
+          <button role="option" aria-selected="{{c.on}}" onClick="{{c.pick}}" style="{{c.rowStyle}}">
+            <span style="width: 40px; font-family: Manrope, sans-serif; font-weight: 800; font-size: 20px; color: #B8C0CC">{{c.num}}</span>
+            <span style="{{c.logoStyle}}">{{c.short}}</span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; text-align: left">
+              <span style="display: flex; justify-content: space-between; gap: 8px"><b style="font-size: 17px; color: #FFFFFF">{{c.name}}</b><span style="font-size: 14px; color: #B8C0CC">{{c.time}}</span></span>
+              <span style="font-size: 14px; color: #D5DAE2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.show}}</span>
+              <span style="height: 4px; border-radius: 2px; background: #2A313D; display: block"><span style="{{c.barStyle}}"></span></span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+
+      <section style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <div style="{{previewStyle}}">
+          <span style="position: absolute; top: 16px; left: 16px; padding: 4px 10px; border-radius: 6px; background: #F03E3E; color: #FFFFFF; font-size: 13px; font-weight: 700; letter-spacing: 0.05em">LIVE</span>
+          <span style="width: 76px; height: 76px; border-radius: 38px; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center"><svg width="34" height="34" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></span>
+          <span style="position: absolute; bottom: 16px; left: 16px; font-size: 15px; color: #FFFFFF; opacity: 0.9">Предпросмотр канала</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 15px; color: #B8C0CC">{{sel.num}} · {{sel.name}} · сейчас</span>
+          <h2 style="margin: 0; font-size: 26px; font-weight: 700">{{sel.show}}</h2>
+          <span style="font-size: 15px; color: #B8C0CC">{{sel.time}}</span>
+        </div>
+        <div style="display: flex; gap: 12px">
+          <div style="flex: 1; padding: 12px 14px; border-radius: 14px; background: rgba(21,26,34,0.92); border: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 3px"><span style="font-size: 13px; color: #B8C0CC">Далее · 11:00</span><b style="font-size: 16px">{{sel.next}}</b></div>
+          <div style="flex: 1; padding: 12px 14px; border-radius: 14px; background: rgba(21,26,34,0.92); border: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 3px"><span style="font-size: 13px; color: #B8C0CC">Потом · 12:30</span><b style="font-size: 16px">{{sel.later}}</b></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6E8BFF","options":["#6E8BFF","#2EC4A6","#F0A23B","#E26D8E"]},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sel: 1 }; }
+  renderVals() {
+    const accent = this.props.accent ?? '#6E8BFF';
+    const data = [
+      ['Новости 24', 'Н24', '#1C7ED6', 'Главные новости дня', '10:00–11:00', 60, 'Деловые новости', 'Погода и пробки'],
+      ['Кино HD', 'КИН', '#D6336C', 'Вечерний фильм: повтор', '09:15–11:00', 75, 'Комедия недели', 'Классика кино'],
+      ['Спорт Live', 'СП', '#12B886', 'Футбол. Обзор тура', '10:30–11:30', 15, 'Теннис. Прямой эфир', 'Новости спорта'],
+      ['Детский мир', 'ДМ', '#F59F00', 'Мультфильмы', '10:00–12:00', 35, 'Сказки на ночь', 'Мультфильмы'],
+      ['Музыка', 'МУЗ', '#7950F2', 'Хиты недели', '10:00–11:00', 65, 'Живые концерты', 'Хит-парад'],
+      ['Природа', 'ПР', '#2F9E44', 'Океаны планеты', '10:20–11:20', 30, 'Дикие животные', 'Горы мира'],
+      ['Путешествия', 'ПУТ', '#E8590C', 'Города мира', '10:00–10:50', 80, 'Кухни народов', 'Острова'],
+    ];
+    const channels = data.map(([name, short, tint, show, time, pct, next, later], i) => {
+      const on = i === this.state.sel;
+      return { num: i + 1, name, short, show, time, next, later, on, tint,
+        pick: () => this.setState({ sel: i }),
+        rowStyle: `height: 64px; padding: 0 16px; border-radius: 14px; cursor: pointer; display: flex; align-items: center; gap: 14px; box-sizing: border-box; ${on ? `background: rgba(40,48,64,0.95); border: 2px solid ${accent}` : 'background: rgba(21,26,34,0.7); border: 2px solid transparent'}`,
+        logoStyle: `width: 52px; height: 40px; flex: none; border-radius: 8px; background: ${tint}; color: #FFFFFF; font-family: Manrope, sans-serif; font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center`,
+        barStyle: `width: ${pct}%; height: 100%; border-radius: 2px; background: ${on ? accent : '#8C95A3'}; display: block` };
+    });
+    const sel = channels[this.state.sel];
+    return { accent, channels, sel,
+      previewStyle: `position: relative; height: 340px; border-radius: 20px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: ${sel.tint}` };
+  }
+}
+</script>
+</body>
+</html>
