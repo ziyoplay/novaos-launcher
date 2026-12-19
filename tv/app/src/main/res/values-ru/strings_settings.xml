@@ -2,7 +2,9 @@
 <resources>
     <string name="settings_title">Настройки</string>
     <string name="settings_language">Язык</string>
-    <string name="settings_language_subtitle">Выберите язык интерфейса</string>
+    <string name="language_title">Выберите язык</string>
+    <string name="language_others">Choose your language · Tilni tanlang</string>
+    <string name="language_note">Язык меняется на всех экранах и сбрасывается после выезда</string>
     <string name="settings_picture">Изображение</string>
     <string name="settings_sound">Звук</string>
     <string name="settings_wifi">Wi-Fi</string>

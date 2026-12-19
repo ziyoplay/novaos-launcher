@@ -45,21 +45,23 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.os.LocaleListCompat
-import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.novaos.launcher.HotelConfig
 import com.novaos.launcher.R
 import com.novaos.launcher.SetupStore
 
 // Endonyms: each language is named in itself, so these names are never translated.
+// The English name under each one, as in the Language mockup, is not translated either.
 private val Languages = listOf(
-    "ru" to "Русский", "en" to "English", "uz" to "O'zbekcha", "kk" to "Қазақша",
-    "tr" to "Türkçe", "de" to "Deutsch", "zh" to "中文", "ar" to "العربية",
+    Triple("ru", "Русский", "Russian"), Triple("en", "English", "English"), Triple("uz", "O'zbekcha", "Uzbek"),
+    Triple("kk", "Қазақша", "Kazakh"), Triple("tr", "Türkçe", "Turkish"), Triple("de", "Deutsch", "German"),
+    Triple("zh", "中文", "Chinese"), Triple("ar", "العربية", "Arabic"),
 )
 
 private enum class Section(val label: Int, val icon: Int) {
@@ -218,16 +220,29 @@ private fun languageName(): String {
     return Languages.firstOrNull { it.first == current }?.second ?: "English"
 }
 
+// Sizes follow the Language mockup (1280x720 px canvas) at 0.75 dp per px.
 @Composable
 fun LanguageScreen() {
-    ScreenScaffold(stringResource(R.string.settings_language)) {
-        Text(stringResource(R.string.settings_language_subtitle), style = MaterialTheme.typography.bodyLarge, color = NovaColors.TextSecondary)
-        Spacer(Modifier.height(20.dp))
-        LanguageGrid(large = true)
+    PageScaffold(title = null, room = null) {
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Image(painterResource(R.drawable.ic_home_language), null, Modifier.size(36.dp), colorFilter = ColorFilter.tint(Accent))
+                Text(stringResource(R.string.language_title), style = PageTitle.copy(fontSize = 30.sp), color = NovaColors.Text)
+                Text(stringResource(R.string.language_others), style = TextStyle(fontFamily = Inter, fontSize = 15.sp), color = NovaColors.TextSecondary)
+            }
+            LanguageGrid(large = true)
+            Text(
+                stringResource(R.string.language_note),
+                Modifier.fillMaxWidth(),
+                style = TextStyle(fontFamily = Inter, fontSize = 11.25.sp),
+                color = NovaColors.TextSecondary,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 
-/** large = the standalone language screen: big cards, and initial focus on the active language. */
+/** The 4×2 language cards of the mockup; large = a standalone screen, which puts the initial focus on the active language. */
 @Composable
 internal fun LanguageGrid(large: Boolean) {
     val current = AppCompatDelegate.getApplicationLocales().get(0)?.language ?: currentLocale().language
@@ -235,11 +250,12 @@ internal fun LanguageGrid(large: Boolean) {
     val active = current.takeIf { lang -> Languages.any { it.first == lang } } ?: "en"
     val activeFocus = remember { FocusRequester() }
     val context = LocalContext.current
-    val gap = if (large) 20.dp else 12.dp
-    Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(gap)) {
+    val gap = if (large) 15.dp else 10.5.dp
+    // Padding: room for the 1.08 focus scale.
+    Column(Modifier.padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(gap)) {
         Languages.chunked(4).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                row.forEach { (tag, name) ->
+                row.forEach { (tag, name, english) ->
                     val isActive = tag == active
                     NovaTile(
                         onClick = {
@@ -248,24 +264,27 @@ internal fun LanguageGrid(large: Boolean) {
                         },
                         modifier = Modifier
                             .weight(1f)
-                            .height(if (large) 124.dp else 76.dp)
+                            .height(if (large) 78.dp else 63.dp)
                             .then(if (isActive) Modifier.focusRequester(activeFocus) else Modifier),
-                        color = if (isActive) Accent.copy(alpha = 0.18f) else NovaColors.Surface,
+                        shape = RoundedCornerShape(13.5.dp),
+                        color = if (isActive) NovaColors.SurfaceFocus else NovaColors.Surface.copy(alpha = 0.88f),
+                        idleBorderColor = if (isActive) Accent else Color.White.copy(alpha = 0.08f),
                     ) {
-                        if (isActive) CheckBadge(if (large) 24.dp else 18.dp, Modifier.align(Alignment.TopEnd).padding(10.dp))
-                        Column(Modifier.align(Alignment.BottomStart).padding(if (large) 18.dp else 12.dp)) {
-                            Text(
-                                name,
-                                style = if (large) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge,
-                                color = NovaColors.Text,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                tag.uppercase(),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (isActive) Accent else NovaColors.TextTertiary,
-                            )
+                        Row(
+                            Modifier.fillMaxSize().padding(horizontal = if (large) 18.dp else 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(
+                                    name,
+                                    style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = if (large) 16.5.sp else 14.sp),
+                                    color = Color.White,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(english, style = TextStyle(fontFamily = Inter, fontSize = 11.25.sp), color = NovaColors.TextSecondary, maxLines = 1)
+                            }
+                            if (isActive) CheckBadge(if (large) 24.dp else 18.dp)
                         }
                     }
                 }
@@ -285,6 +304,6 @@ internal fun CheckBadge(size: Dp, modifier: Modifier = Modifier) {
             lineTo(w * 0.44f, w * 0.67f)
             lineTo(w * 0.72f, w * 0.36f)
         }
-        drawPath(check, NovaColors.Text, style = Stroke(w * 0.12f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(check, NovaColors.Background, style = Stroke(w * 0.12f, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }

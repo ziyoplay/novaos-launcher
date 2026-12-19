@@ -2,7 +2,9 @@
 <resources>
     <string name="settings_title">Settings</string>
     <string name="settings_language">Language</string>
-    <string name="settings_language_subtitle">Choose the interface language</string>
+    <string name="language_title">Choose your language</string>
+    <string name="language_others">Выберите язык · Tilni tanlang</string>
+    <string name="language_note">The language changes on every screen and is reset after checkout</string>
     <string name="settings_picture">Picture</string>
     <string name="settings_sound">Sound</string>
     <string name="settings_wifi">Wi-Fi</string>

@@ -2,7 +2,9 @@
 <resources>
     <string name="settings_title">Sozlamalar</string>
     <string name="settings_language">Til</string>
-    <string name="settings_language_subtitle">Interfeys tilini tanlang</string>
+    <string name="language_title">Tilni tanlang</string>
+    <string name="language_others">Выберите язык · Choose your language</string>
+    <string name="language_note">Til barcha ekranlarda o‘zgaradi va chiqib ketgandan keyin tiklanadi</string>
     <string name="settings_picture">Tasvir</string>
     <string name="settings_sound">Ovoz</string>
     <string name="settings_wifi">Wi-Fi</string>
