@@ -3,7 +3,7 @@
     <string name="home_room">Номер %1$s</string>
     <string name="home_messages">Сообщения</string>
     <string name="home_messages_empty">Сообщений нет</string>
-    <string name="home_close">Закрыть</string>
+    <string name="messages_from">Ресепшн</string>
     <string name="home_settings">Настройки</string>
     <string name="home_language">Язык</string>
     <string name="home_welcome">Добро пожаловать,</string>

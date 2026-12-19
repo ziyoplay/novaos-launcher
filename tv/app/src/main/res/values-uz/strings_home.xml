@@ -3,7 +3,7 @@
     <string name="home_room">Xona %1$s</string>
     <string name="home_messages">Xabarlar</string>
     <string name="home_messages_empty">Xabarlar yo‘q</string>
-    <string name="home_close">Yopish</string>
+    <string name="messages_from">Qabulxona</string>
     <string name="home_settings">Sozlamalar</string>
     <string name="home_language">Til</string>
     <string name="home_welcome">Xush kelibsiz,</string>

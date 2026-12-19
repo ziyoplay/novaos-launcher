@@ -3,11 +3,9 @@ package com.novaos.launcher.ui
 import android.content.Intent
 import android.provider.AlarmClock
 import android.provider.Settings
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -18,16 +16,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,7 +31,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -44,7 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
@@ -67,11 +60,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.novaos.launcher.HotelConfig
-import com.novaos.launcher.HotelSession
-import com.novaos.launcher.Message
 import com.novaos.launcher.R
 import com.novaos.launcher.Screen
 import com.novaos.launcher.TodayEvent
@@ -106,21 +96,11 @@ fun HomeScreen(config: HotelConfig, onOpen: (Screen) -> Unit) {
         MenuEntry(R.string.home_apps, R.string.home_apps_hint, R.drawable.ic_home_apps) { onOpen(Screen.Apps) },
     )
     // Last focused element: menu tiles 0..6, then the Messages, Settings and Language buttons (7, 8, 9).
-    // Saveable, so Back from a screen (or closing the messages panel) returns focus to what opened it.
+    // Saveable, so Back from a screen returns focus to what opened it.
     var lastFocus by rememberSaveable { mutableIntStateOf(0) }
     val focus = remember { List(10) { FocusRequester() } }
     val focusAt = { i: Int -> Modifier.focusRequester(focus[i]).onFocusChanged { if (it.isFocused) lastFocus = i } }
-    var messagesOpen by remember { mutableStateOf(false) }
-    var readThrough by rememberSaveable(config.stayId) { mutableStateOf(config.readThrough) }
-    LaunchedEffect(messagesOpen, config.messages) {
-        if (messagesOpen) {
-            readThrough = config.messages.maxOfOrNull { it.id } ?: 0L
-            HotelSession(context).read(config.stayId, readThrough)
-        }
-    }
-    LaunchedEffect(messagesOpen) {
-        if (!messagesOpen) focus[lastFocus].requestFocus()
-    }
+    LaunchedEffect(Unit) { focus[lastFocus].requestFocus() }
     var focusedTile by remember { mutableIntStateOf(-1) }
 
     // Sizes follow the Main mockup (1280x720 px canvas) at 0.75 dp per px.
@@ -128,7 +108,7 @@ fun HomeScreen(config: HotelConfig, onOpen: (Screen) -> Unit) {
         HomeBackground(config.background)
         // Lazy rows clip, so this column has no horizontal padding: rows use it as contentPadding instead.
         Column(Modifier.fillMaxSize().padding(top = 27.dp, bottom = 21.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            Header(config.copy(readThrough = maxOf(readThrough, config.readThrough)), focusAt, onMessages = { messagesOpen = true }, onOpen)
+            Header(config, focusAt, onOpen)
             Row(Modifier.padding(horizontal = SafeHorizontal), verticalAlignment = Alignment.Bottom) {
                 Welcome(config, Modifier.weight(1f))
                 Spacer(Modifier.width(36.dp))
@@ -162,7 +142,6 @@ fun HomeScreen(config: HotelConfig, onOpen: (Screen) -> Unit) {
             }
             Footer(config.receptionPhone)
         }
-        if (messagesOpen) MessagesPanel(config.messages, onClose = { messagesOpen = false })
     }
 }
 
@@ -190,7 +169,7 @@ private fun HomeBackground(path: String?) {
 private val UnreadBadge = Color(0xFFF03E3E)
 
 @Composable
-private fun Header(config: HotelConfig, focusAt: (Int) -> Modifier, onMessages: () -> Unit, onOpen: (Screen) -> Unit) {
+private fun Header(config: HotelConfig, focusAt: (Int) -> Modifier, onOpen: (Screen) -> Unit) {
     Row(Modifier.padding(horizontal = SafeHorizontal).height(36.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             if (config.logo == null) {
@@ -217,7 +196,7 @@ private fun Header(config: HotelConfig, focusAt: (Int) -> Modifier, onMessages: 
         Spacer(Modifier.width(16.5.dp))
         val count = config.messages.count { it.id > config.readThrough }
         Box {
-            RoundButton(onClick = onMessages, focusAt(7)) {
+            RoundButton(onClick = { onOpen(Screen.Messages) }, focusAt(7)) {
                 Image(painterResource(R.drawable.ic_home_message), stringResource(R.string.home_messages), Modifier.size(16.5.dp))
             }
             if (count > 0) {
@@ -489,61 +468,6 @@ private fun TodayRow(events: List<TodayEvent>) {
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun MessagesPanel(messages: List<Message>, onClose: () -> Unit) {
-    val closeFocus = remember { FocusRequester() }
-    BackHandler(onBack = onClose)
-    LaunchedEffect(Unit) { closeFocus.requestFocus() }
-    val shape = RoundedCornerShape(20.dp)
-    Box(Modifier.fillMaxSize().background(NovaColors.Background.copy(alpha = 0.7f)), contentAlignment = Alignment.CenterEnd) {
-        Column(
-            Modifier
-                .padding(horizontal = SafeHorizontal, vertical = SafeVertical)
-                .width(400.dp)
-                .fillMaxHeight()
-                .background(NovaColors.SurfaceHigh, shape)
-                .border(1.dp, NovaColors.Border, shape)
-                // Keeps D-pad focus inside the panel instead of the dimmed home screen behind it.
-                .focusProperties { onExit = { cancelFocusChange() } }
-                .focusGroup()
-                .padding(top = 18.dp),
-        ) {
-            Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.home_messages), style = MaterialTheme.typography.headlineSmall, color = NovaColors.Text)
-                Spacer(Modifier.weight(1f))
-                NovaTile(onClose, Modifier.height(36.dp).focusRequester(closeFocus), shape = RoundedCornerShape(18.dp)) {
-                    Box(Modifier.fillMaxHeight().padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-                        Text(stringResource(R.string.home_close), style = MaterialTheme.typography.labelLarge)
-                    }
-                }
-            }
-            if (messages.isEmpty()) {
-                Text(
-                    stringResource(R.string.home_messages_empty),
-                    Modifier.padding(20.dp),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = NovaColors.TextTertiary,
-                )
-            }
-            LazyColumn(
-                contentPadding = PaddingValues(20.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                items(messages) { message ->
-                    // Focusable so the D-pad can scroll through long lists.
-                    NovaTile(onClick = {}, Modifier.fillMaxWidth()) {
-                        Column(Modifier.padding(14.dp)) {
-                            Text(message.title.ifBlank { formatSkeleton(message.created, currentLocale(), "dMMMHm") }, style = MaterialTheme.typography.titleMedium, color = NovaColors.Text)
-                            Spacer(Modifier.height(4.dp))
-                            Text(message.text, style = MaterialTheme.typography.bodyMedium, color = NovaColors.TextSecondary)
                         }
                     }
                 }

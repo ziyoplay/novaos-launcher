@@ -25,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.mutableStateOf
@@ -43,12 +44,13 @@ import com.novaos.launcher.ui.NovaTheme
 import com.novaos.launcher.ui.RoomServiceScreen
 import com.novaos.launcher.ui.ScreensaverContent
 import com.novaos.launcher.ui.LanguageScreen
+import com.novaos.launcher.ui.MessagesScreen
 import com.novaos.launcher.ui.SettingsScreen
 import com.novaos.launcher.ui.PairingScreen
 import com.novaos.launcher.ui.SplashScreen
 import kotlinx.coroutines.delay
 
-enum class Screen { Home, Settings, Language, RoomService, Channels, Apps, Spa, City }
+enum class Screen { Home, Settings, Language, RoomService, Channels, Apps, Spa, City, Messages }
 
 class MainActivity : AppCompatActivity() {
 
@@ -213,6 +215,9 @@ private fun NovaApp(
     idleMillis: () -> Long, onIdle: () -> Unit, onWake: () -> Unit,
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.Home) }
+    // Messages read on this TV before the next sync confirms them, so the Home counter drops at once.
+    var readThrough by rememberSaveable(config.stayId) { mutableLongStateOf(0L) }
+    val room = if (readThrough > config.readThrough) config.copy(readThrough = readThrough) else config
     val saveable = rememberSaveableStateHolder()
     LaunchedEffect(homePresses) {
         if (homePresses > 0) screen = Screen.Home
@@ -240,7 +245,7 @@ private fun NovaApp(
         when (screen) {
             // Home keeps its saveable state (the last focused element) between visits; a HOME press starts it fresh.
             Screen.Home -> saveable.SaveableStateProvider(Screen.Home) {
-                key(homePresses) { HomeScreen(config, onOpen = { screen = it }) }
+                key(homePresses) { HomeScreen(room, onOpen = { screen = it }) }
             }
             Screen.Settings -> SettingsScreen(config, connection, onSetup = openPairing)
             Screen.Language -> LanguageScreen()
@@ -249,6 +254,7 @@ private fun NovaApp(
             Screen.Apps -> AppsScreen(config.roomNumber)
             Screen.Spa -> InfoScreen(Screen.Spa, config.spa)
             Screen.City -> InfoScreen(Screen.City, config.city)
+            Screen.Messages -> MessagesScreen(room, onRead = { readThrough = maxOf(readThrough, it) })
         }
         // Drawn above the screen without taking focus, so focus is where it was once a key closes it.
         if (screensaver && idleAllowed) {

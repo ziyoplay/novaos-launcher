@@ -3,7 +3,7 @@
     <string name="home_room">Room %1$s</string>
     <string name="home_messages">Messages</string>
     <string name="home_messages_empty">No messages</string>
-    <string name="home_close">Close</string>
+    <string name="messages_from">Reception</string>
     <string name="home_settings">Settings</string>
     <string name="home_language">Language</string>
     <string name="home_welcome">Welcome,</string>
