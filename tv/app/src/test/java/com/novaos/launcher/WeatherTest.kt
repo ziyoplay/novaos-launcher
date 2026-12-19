@@ -74,11 +74,4 @@ class WeatherTest {
         assertEquals(R.drawable.ic_wx_snow, weatherIcon(86))
         assertEquals(R.string.wx_storm, weatherDescription(95))
     }
-
-    @Test
-    fun `maps wmo codes to symbols`() {
-        assertEquals("☀️", weatherSymbol(0))
-        assertEquals("⛈️", weatherSymbol(95))
-        assertEquals("🌨️", weatherSymbol(86))
-    }
 }

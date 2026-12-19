@@ -72,6 +72,7 @@ fun NovaTile(
     color: Color = NovaColors.Surface,
     focusedColor: Color = color,
     idleBorder: Boolean = true,
+    idleBorderColor: Color = NovaColors.Border,
     content: @Composable BoxScope.() -> Unit,
 ) {
     Surface(
@@ -88,7 +89,7 @@ fun NovaTile(
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f),
         border = ClickableSurfaceDefaults.border(
-            border = if (idleBorder) Border(BorderStroke(1.dp, NovaColors.Border), shape = shape) else Border.None,
+            border = if (idleBorder) Border(BorderStroke(1.dp, idleBorderColor), shape = shape) else Border.None,
             focusedBorder = Border(BorderStroke(2.dp, Accent), shape = shape),
             pressedBorder = Border(BorderStroke(2.dp, Accent), shape = shape),
         ),

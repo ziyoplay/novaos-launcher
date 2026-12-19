@@ -23,6 +23,8 @@ object NovaColors {
     val Text = Color(0xFFEEF1F6)
     val TextSecondary = Color(0xFFB8C0CC)
     val TextTertiary = Color(0xFF8C95A3)
+    /** Light secondary text over the sky in the Main and Saver H mockups. */
+    val TextOnSky = Color(0xFFD5DAE2)
     /** Inline validation errors. */
     val Error = Color(0xFFFF8A80)
 

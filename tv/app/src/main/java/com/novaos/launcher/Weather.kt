@@ -119,18 +119,3 @@ fun weatherDescription(code: Int): Int = when (code) {
     in 95..99 -> R.string.wx_storm
     else -> R.string.wx_overcast
 }
-
-/** WMO weather interpretation code to an emoji. */
-fun weatherSymbol(code: Int): String = when (code) {
-    0 -> "☀️"
-    1 -> "🌤️"
-    2 -> "⛅"
-    3 -> "☁️"
-    45, 48 -> "🌫️"
-    in 51..67 -> "🌧️"
-    in 71..77 -> "❄️"
-    in 80..82 -> "🌦️"
-    85, 86 -> "🌨️"
-    in 95..99 -> "⛈️"
-    else -> "🌡️"
-}

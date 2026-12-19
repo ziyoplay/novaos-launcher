@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home sky of the Main mockup (1280x720 scaled by 1.5): its own gradient, stars, the moon and three mountain layers.
+     Not drawn over a hotel photo; the bottom shade is a Compose gradient over both. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="1920dp"
+    android:height="1080dp"
+    android:viewportWidth="1920"
+    android:viewportHeight="1080">
+    <path android:pathData="M0,0H1920V1080H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="1080">
+                <item android:offset="0" android:color="#FF0D1530" />
+                <item android:offset="0.45" android:color="#FF2B2550" />
+                <item android:offset="0.62" android:color="#FF7A4A5C" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.7" android:pathData="M178.2,135a1.7999999999999998,1.7999999999999998 0 1,0 3.5999999999999996,0a1.7999999999999998,1.7999999999999998 0 1,0 -3.5999999999999996,0M508.5,225a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0M777.9,105a2.0999999999999996,2.0999999999999996 0 1,0 4.199999999999999,0a2.0999999999999996,2.0999999999999996 0 1,0 -4.199999999999999,0M1033.5,180a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0M1318.2,90a1.7999999999999998,1.7999999999999998 0 1,0 3.5999999999999996,0a1.7999999999999998,1.7999999999999998 0 1,0 -3.5999999999999996,0M1513.5,255a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0M1783.05,165a1.9500000000000002,1.9500000000000002 0 1,0 3.9000000000000004,0a1.9500000000000002,1.9500000000000002 0 1,0 -3.9000000000000004,0M373.5,330a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0M913.5,300a1.5,1.5 0 1,0 3,0a1.5,1.5 0 1,0 -3,0" />
+    <path android:fillColor="#FFF6E7C8" android:fillAlpha="0.9" android:pathData="M909,195a51,51 0 1,0 102,0a51,51 0 1,0 -102,0" />
+    <path android:fillColor="#FF3A2C4E" android:pathData="M0,630L210,495L390,585L600,450L840,570L1050,480L1290,585L1500,465L1710,555L1920,495V1080H0Z" />
+    <path android:fillColor="#FF241D38" android:pathData="M0,690L270,600L495,675L720,585L975,690L1230,615L1470,690L1695,600L1920,675V1080H0Z" />
+    <path android:fillColor="#FF161526" android:pathData="M0,750L300,705L630,742.5L960,697.5L1290,750L1620,705L1920,742.5V1080H0Z" />
+</vector>
