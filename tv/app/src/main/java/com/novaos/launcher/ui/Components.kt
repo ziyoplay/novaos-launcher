@@ -6,7 +6,7 @@ import android.content.Intent
 import android.graphics.BitmapFactory
 import android.text.format.DateFormat
 import android.widget.Toast
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -61,7 +61,7 @@ val SafeHorizontal = 48.dp
 val SafeVertical = 28.dp
 
 /**
- * The one focusable building block. Focus: scale 1.08, 2dp accent border, accent shadow.
+ * The one focusable building block. Focus: scale 1.08, 2dp accent border, dark shadow (Main mockup).
  * Put it in rows/grids with enough padding: the scaled tile must not be clipped.
  */
 @Composable
@@ -94,7 +94,7 @@ fun NovaTile(
             pressedBorder = Border(BorderStroke(2.dp, Accent), shape = shape),
         ),
         glow = ClickableSurfaceDefaults.glow(
-            focusedGlow = Glow(elevationColor = Accent.copy(alpha = 0.45f), elevation = 14.dp),
+            focusedGlow = Glow(elevationColor = Color.Black.copy(alpha = 0.55f), elevation = 12.dp),
         ),
         content = content,
     )
@@ -107,7 +107,7 @@ fun NovaLogo(size: Dp = 32.dp, modifier: Modifier = Modifier, color: Color = Acc
     val pulse by rememberInfiniteTransition(label = "logo").animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        animationSpec = infiniteRepeatable(tween(900, easing = EaseInOut), RepeatMode.Reverse),
         label = "dot",
     )
     Canvas(modifier.size(size)) {
@@ -135,9 +135,13 @@ fun formatSkeleton(millis: Long, locale: Locale, skeleton: String): String =
     java.text.SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(millis)
 
 @Composable
-fun ClockText(modifier: Modifier = Modifier, style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.titleLarge) {
+fun ClockText(
+    modifier: Modifier = Modifier,
+    style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.titleLarge,
+    color: Color = NovaColors.Text,
+) {
     val now by rememberNow()
-    Text(formatSkeleton(now, currentLocale(), "Hm"), modifier = modifier, style = style, color = NovaColors.Text)
+    Text(formatSkeleton(now, currentLocale(), "Hm"), modifier = modifier, style = style, color = color)
 }
 
 /** Decodes a cached server image off the main thread, downsampled to at most ~1920 px; null while loading, or if path is null/missing. */

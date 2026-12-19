@@ -1,6 +1,6 @@
 package com.novaos.launcher.ui
 
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -75,7 +75,7 @@ private fun LoadingBar() {
     val shift by rememberInfiniteTransition(label = "load").animateFloat(
         initialValue = -1f,
         targetValue = 2.5f,
-        animationSpec = infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing)),
+        animationSpec = infiniteRepeatable(tween(1600, easing = EaseInOut)),
         label = "bar",
     )
     Canvas(Modifier.size(180.dp, 3.dp).clip(RoundedCornerShape(1.5.dp))) {

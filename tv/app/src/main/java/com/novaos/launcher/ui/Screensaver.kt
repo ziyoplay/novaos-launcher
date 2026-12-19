@@ -55,6 +55,7 @@ import com.novaos.launcher.DayForecast
 import com.novaos.launcher.HotelConfig
 import com.novaos.launcher.R
 import com.novaos.launcher.WeatherNow
+import com.novaos.launcher.daysAfter
 import com.novaos.launcher.formatDegrees
 import com.novaos.launcher.weatherDescription
 import com.novaos.launcher.weatherIcon
@@ -110,7 +111,8 @@ fun ScreensaverContent(config: HotelConfig) {
 private fun DayScreensaver(config: HotelConfig, now: Long, minute: Int, weather: WeatherNow?) {
     val locale = currentLocale()
     // The chart needs today's hours up to 21:00; without them (or offline) the band is hidden, like the card.
-    val today = weather?.hourly?.takeIf { it.size > CHART_TO_HOUR }
+    val date = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(now)
+    val today = weather?.hourly?.takeIf { it.size > CHART_TO_HOUR && weather.daily.firstOrNull()?.date == date }
     // Opaque base: the hotel photo, if any, decodes asynchronously.
     Box(Modifier.fillMaxSize().background(NovaColors.Background)) {
         NovaBackground(config.background)
@@ -145,7 +147,7 @@ private fun DayScreensaver(config: HotelConfig, now: Long, minute: Int, weather:
                 }
                 if (weather != null) {
                     Spacer(Modifier.width(32.dp))
-                    WeatherCard(weather, locale)
+                    WeatherCard(weather, locale, date)
                 }
             }
             if (weather != null && today != null) {
@@ -157,7 +159,7 @@ private fun DayScreensaver(config: HotelConfig, now: Long, minute: Int, weather:
 
 /** Semi-transparent card: now (icon, temperature, description, feels like), then the next 3 days. */
 @Composable
-private fun WeatherCard(weather: WeatherNow, locale: Locale) {
+private fun WeatherCard(weather: WeatherNow, locale: Locale, date: String) {
     val shape = RoundedCornerShape(18.dp)
     Column(
         Modifier
@@ -186,7 +188,7 @@ private fun WeatherCard(weather: WeatherNow, locale: Locale) {
             style = TextStyle(fontFamily = Inter, fontSize = 12.sp),
             color = NovaColors.TextSecondary,
         )
-        val days = weather.daily.drop(1).take(3)
+        val days = weather.daysAfter(date).take(3)
         if (days.isNotEmpty()) {
             Box(Modifier.padding(vertical = 6.dp).fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.14f)))
             days.forEach { ForecastRow(it, locale) }
@@ -348,7 +350,7 @@ private fun NightScreensaver(now: Long, weather: WeatherNow?) {
                             colorFilter = ColorFilter.tint(NightText),
                         )
                         Spacer(Modifier.width(9.dp))
-                        val tomorrow = weather.daily.getOrNull(1)?.let { stringResource(R.string.ss_tomorrow_day, formatDegrees(it.maxC)) }
+                        val tomorrow = weather.daysAfter(SimpleDateFormat("yyyy-MM-dd", Locale.US).format(now)).firstOrNull()?.let { stringResource(R.string.ss_tomorrow_day, formatDegrees(it.maxC)) }
                         Text(
                             listOfNotNull(formatDegrees(weather.temperatureC), stringResource(weatherDescription(weather.code)), tomorrow).joinToString(" · "),
                             style = TextStyle(fontFamily = Inter, fontSize = 16.5.sp),
@@ -361,7 +363,7 @@ private fun NightScreensaver(now: Long, weather: WeatherNow?) {
                 // An alarm more than a day away gets its weekday, so a Monday alarm is not read as "tomorrow morning".
                 val skeleton = if (it - now < 24 * 60 * 60_000L) "Hm" else "EEEHm"
                 Text(
-                    stringResource(R.string.ss_alarm, formatSkeleton(it, locale, skeleton)),
+                    stringResource(R.string.ss_alarm, formatSkeleton(it, locale, skeleton).removePrefix("0")),
                     Modifier.align(Alignment.BottomCenter).padding(bottom = 27.dp),
                     style = TextStyle(fontFamily = Inter, fontSize = 11.25.sp),
                     color = NightText,

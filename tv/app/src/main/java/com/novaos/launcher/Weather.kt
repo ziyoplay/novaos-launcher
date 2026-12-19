@@ -87,6 +87,9 @@ internal fun parseOpenMeteo(json: String): WeatherNow {
 
 private fun JSONObject.degrees(key: String, index: Int) = getJSONArray(key).getDouble(index).roundToInt()
 
+/** Forecast days after [today] ("yyyy-MM-dd"); right after midnight a cached forecast still starts with yesterday. */
+fun WeatherNow.daysAfter(today: String): List<DayForecast> = daily.filter { it.date > today }
+
 /** "+4°", "−1°" (a true minus sign) or "0°", as in the screensaver mockups. */
 fun formatDegrees(celsius: Int): String = when {
     celsius > 0 -> "+$celsius°"

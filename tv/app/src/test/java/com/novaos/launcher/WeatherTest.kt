@@ -74,4 +74,13 @@ class WeatherTest {
         assertEquals(R.drawable.ic_wx_snow, weatherIcon(86))
         assertEquals(R.string.wx_storm, weatherDescription(95))
     }
+
+    @Test
+    fun `days after today skip a forecast day that has already begun`() {
+        val days = listOf("2026-12-11", "2026-12-12", "2026-12-13").map { DayForecast(it, 0, 5, 0) }
+        val weather = WeatherNow(4, 0, daily = days)
+        // Fetched on the 11th, read after midnight on the 12th: "tomorrow" is the 13th, not the 12th.
+        assertEquals(listOf("2026-12-13"), weather.daysAfter("2026-12-12").map { it.date })
+        assertEquals(2, weather.daysAfter("2026-12-11").size)
+    }
 }
