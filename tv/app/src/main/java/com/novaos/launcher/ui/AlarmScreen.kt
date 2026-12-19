@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -136,14 +137,15 @@ private fun StepButton(rotation: Float, label: String, modifier: Modifier = Modi
     }
 }
 
-/** Full-screen ringing: the alarm sound (or a beep where the TV has none) until OK, Back or 10 minutes. */
+/**
+ * Full-screen ringing: the alarm sound (or a beep where the TV has none) until OK, Back or 10 minutes.
+ * It takes no focus (MainActivity routes OK and Back here), so focus is where the guest left it afterwards.
+ */
 @Composable
 fun AlarmRinging(onStop: () -> Unit) {
     val context = LocalContext.current
-    val stop = remember { FocusRequester() }
     BackHandler(onBack = onStop)
     LaunchedEffect(Unit) {
-        stop.requestFocus()
         delay(10.minutes)
         onStop()
     }
@@ -171,7 +173,18 @@ fun AlarmRinging(onStop: () -> Unit) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ClockText(style = PageTitle.copy(fontSize = 120.sp), color = Color.White)
             Text(stringResource(R.string.home_alarm), style = TextStyle(fontFamily = Inter, fontSize = 18.sp), color = NovaColors.TextSecondary)
-            AccentButton(stringResource(R.string.alarm_stop), onClick = onStop, modifier = Modifier.width(240.dp).focusRequester(stop))
+            // Drawn as a focused AccentButton: OK is the only thing to press here.
+            val shape = RoundedCornerShape(12.dp)
+            Box(
+                Modifier.width(240.dp).height(42.dp).background(Accent, shape).border(2.dp, Color.White, shape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    stringResource(R.string.alarm_stop),
+                    style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp),
+                    color = NovaColors.Background,
+                )
+            }
         }
     }
 }

@@ -137,6 +137,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // The ringing screen takes no focus, so the element focused underneath is still focused when it closes.
+        if (ringing) when (event.keyCode) {
+            KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE -> {}
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_BACK -> {
+                if (event.action == KeyEvent.ACTION_DOWN) {
+                    ringing = false
+                    wakeKey = event.keyCode // its key-up must not click the element underneath
+                }
+                return true
+            }
+            else -> return true
+        }
         if (screensaver && !ringing && event.action == KeyEvent.ACTION_DOWN) {
             wake()
             wakeKey = event.keyCode
