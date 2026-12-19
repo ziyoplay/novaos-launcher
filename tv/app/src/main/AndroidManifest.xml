@@ -19,6 +19,8 @@
 
     <!-- Android 11+ package visibility: needed to list installed apps. -->
     <queries>
+        <!-- Chromecast built-in, for the "From your phone" steps. -->
+        <package android:name="com.google.android.apps.mediashell" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />

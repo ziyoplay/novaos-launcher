@@ -37,6 +37,7 @@ import androidx.tv.material3.Text
 import com.novaos.launcher.ui.AlarmRinging
 import com.novaos.launcher.ui.AlarmScreen
 import com.novaos.launcher.ui.AppsScreen
+import com.novaos.launcher.ui.CastScreen
 import com.novaos.launcher.ui.ChannelsScreen
 import com.novaos.launcher.ui.HomeScreen
 import com.novaos.launcher.ui.InfoScreen
@@ -52,7 +53,7 @@ import com.novaos.launcher.ui.PairingScreen
 import com.novaos.launcher.ui.SplashScreen
 import kotlinx.coroutines.delay
 
-enum class Screen { Home, Settings, Language, RoomService, Channels, Apps, Spa, City, Messages, Alarm }
+enum class Screen { Home, Settings, Language, RoomService, Channels, Apps, Spa, City, Messages, Alarm, Cast }
 
 class MainActivity : AppCompatActivity() {
 
@@ -275,6 +276,7 @@ private fun NovaApp(
             Screen.City -> InfoScreen(Screen.City, config)
             Screen.Messages -> MessagesScreen(room, onRead = { readThrough = maxOf(readThrough, it) })
             Screen.Alarm -> AlarmScreen(config)
+            Screen.Cast -> CastScreen(config)
         }
         // Drawn above the screen without taking focus, so focus is where it was once a key closes it.
         if (screensaver && idleAllowed) {

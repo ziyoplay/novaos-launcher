@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cast_title">Telefondan televizorga video</string>
+    <string name="cast_step_wifi">Telefonni mehmonxonaning «%1$s» Wi‑Fi tarmog‘iga ulang: o‘ngdagi QR-kodni skanerlang.</string>
+    <string name="cast_step_app">YouTube yoki boshqa video ilovasini oching va translyatsiya belgisini bosing.</string>
+    <string name="cast_step_pick">Qurilmalar ro‘yxatidan «%1$s» ni tanlang.</string>
+    <string name="cast_help">Ishlamayaptimi? Qabulxonaga qo‘ng‘iroq qiling: %1$s</string>
+    <string name="cast_none">Bu televizor telefondan video qabul qilmaydi</string>
+    <string name="cast_none_text">Unda o‘rnatilgan Chromecast yo‘q. Yordam kerak bo‘lsa, qabulxonaga qo‘ng‘iroq qiling: %1$s</string>
+</resources>

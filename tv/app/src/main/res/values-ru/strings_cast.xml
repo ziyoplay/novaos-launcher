@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cast_title">Видео с телефона на телевизор</string>
+    <string name="cast_step_wifi">Подключите телефон к Wi‑Fi отеля «%1$s»: отсканируйте QR-код справа.</string>
+    <string name="cast_step_app">Откройте YouTube или другое приложение с видео и нажмите значок трансляции.</string>
+    <string name="cast_step_pick">Выберите «%1$s» в списке устройств.</string>
+    <string name="cast_help">Не получается? Позвоните на ресепшн: %1$s</string>
+    <string name="cast_none">Этот телевизор не принимает видео с телефона</string>
+    <string name="cast_none_text">В нём нет встроенного Chromecast. Если нужна помощь, позвоните на ресепшн: %1$s</string>
+</resources>

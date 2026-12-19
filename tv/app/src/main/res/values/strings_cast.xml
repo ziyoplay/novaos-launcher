@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cast_title">Show a video from your phone</string>
+    <string name="cast_step_wifi">Connect your phone to the hotel Wi‑Fi «%1$s»: scan the QR code on the right.</string>
+    <string name="cast_step_app">Open YouTube or another video app and tap the cast icon.</string>
+    <string name="cast_step_pick">Choose «%1$s» in the list of devices.</string>
+    <string name="cast_help">Not working? Call reception: %1$s</string>
+    <string name="cast_none">This TV cannot show video from a phone</string>
+    <string name="cast_none_text">It has no Chromecast built-in. If you need help, call reception: %1$s</string>
+</resources>
