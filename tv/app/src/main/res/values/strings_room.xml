@@ -4,9 +4,10 @@
     <string name="room_empty">The menu is not available yet</string>
     <string name="room_cart">Your order</string>
     <string name="room_cart_empty">Press OK on a dish to add it to your order</string>
-    <string name="room_qty_price">%1$d × %2$s</string>
     <string name="room_less">Remove one</string>
     <string name="room_more">Add one</string>
+    <string name="room_note">In-room delivery</string>
+    <string name="room_bill_note">The amount will be added to the room bill.</string>
     <string name="room_total">Total</string>
     <string name="room_total_line">Total: %1$s</string>
     <string name="room_summary_line">%1$s — %2$d × %3$s</string>

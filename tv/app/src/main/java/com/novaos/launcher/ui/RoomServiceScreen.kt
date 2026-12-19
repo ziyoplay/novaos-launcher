@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -44,37 +45,42 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.novaos.launcher.Dish
 import com.novaos.launcher.HotelConfig
-import com.novaos.launcher.R
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
-import java.util.UUID
-import androidx.compose.ui.platform.LocalContext
 import com.novaos.launcher.HotelSession
+import com.novaos.launcher.R
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
 
 @Composable
 fun RoomServiceScreen(config: HotelConfig) {
-    ScreenScaffold(stringResource(R.string.room_title)) {
+    PageScaffold(stringResource(R.string.room_title), config.roomNumber, note = stringResource(R.string.room_note)) {
         if (config.roomService.categories.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.room_empty), style = MaterialTheme.typography.headlineSmall, color = NovaColors.TextSecondary)
@@ -158,12 +164,13 @@ private fun RoomService(config: HotelConfig) {
         }
     }
 
+    // Sizes follow the RoomService mockup (1280x720 px canvas) at 0.75 dp per px.
     Box(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             // Plain Column, not lazy: every category stays composed, so its FocusRequester is always attached.
             Column(
-                Modifier.width(170.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                Modifier.width(142.5.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.5.dp),
             ) {
                 menu.categories.forEachIndexed { i, category ->
                     val isSelected = i == selected
@@ -171,16 +178,19 @@ private fun RoomService(config: HotelConfig) {
                         onClick = { selected = i },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(46.dp)
+                            .height(37.5.dp)
                             .focusRequester(categoryFocus[i])
                             .onFocusChanged { if (it.isFocused) selected = i },
-                        color = if (isSelected) Accent.copy(alpha = 0.22f) else NovaColors.Surface,
+                        shape = RoundedCornerShape(10.5.dp),
+                        color = if (isSelected) NovaColors.SurfaceFocus else Color.Transparent,
+                        focusedColor = NovaColors.SurfaceFocus,
+                        idleBorder = false,
                     ) {
                         Text(
                             category.name,
-                            Modifier.align(Alignment.CenterStart).padding(horizontal = 14.dp),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = if (isSelected) NovaColors.Text else NovaColors.TextSecondary,
+                            Modifier.align(Alignment.CenterStart).padding(horizontal = 12.dp),
+                            style = TextStyle(fontFamily = Inter, fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal, fontSize = 12.75.sp),
+                            color = if (isSelected) Color.White else NovaColors.TextOnSky,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -194,13 +204,14 @@ private fun RoomService(config: HotelConfig) {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(3),
                     modifier = Modifier.weight(1f).fillMaxHeight(),
-                    contentPadding = PaddingValues(10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     itemsIndexed(menu.categories[selected].items) { i, dish ->
                         DishCard(
                             dish = dish,
+                            tint = DishTints[i % DishTints.size],
                             qty = cart[dish.id] ?: 0,
                             price = price(dish.price),
                             // start, not left: in RTL (Arabic) the categories are on the right.
@@ -211,59 +222,60 @@ private fun RoomService(config: HotelConfig) {
                 }
             }
 
-            val panel = RoundedCornerShape(18.dp)
+            val panel = RoundedCornerShape(15.dp)
             Column(
                 Modifier
-                    .width(250.dp)
+                    .width(217.5.dp)
                     .fillMaxHeight()
-                    .background(NovaColors.Surface, panel)
-                    .border(1.dp, NovaColors.Border, panel)
-                    .padding(14.dp),
+                    .background(NovaColors.Surface.copy(alpha = 0.95f), panel)
+                    .border(1.dp, Color.White.copy(alpha = 0.1f), panel)
+                    .padding(16.5.dp),
+                verticalArrangement = Arrangement.spacedBy(10.5.dp),
             ) {
-                Text(stringResource(R.string.room_cart), style = MaterialTheme.typography.titleLarge, color = NovaColors.Text)
-                if (lines.isEmpty()) {
-                    Text(
-                        stringResource(R.string.room_cart_empty),
-                        Modifier.weight(1f).padding(top = 10.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = NovaColors.TextTertiary,
-                    )
-                } else {
-                    LazyColumn(
-                        Modifier.weight(1f),
-                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        items(lines, key = { it.id }) { dish ->
-                            CartLine(
-                                dish = dish,
-                                qtyPrice = stringResource(R.string.room_qty_price, cart[dish.id] ?: 0, price(dish.price)),
-                                onLess = {
-                                    if (cart[dish.id] == 1) orderFocus.requestFocus()
-                                    update(dish, -1)
-                                },
-                                onMore = { update(dish, 1) },
-                            )
+                // The order button stays at the bottom, as in the mockup; a long list scrolls above it.
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.5.dp)) {
+                    Text(stringResource(R.string.room_cart), style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 16.5.sp), color = NovaColors.Text)
+                    if (lines.isEmpty()) {
+                        Text(
+                            stringResource(R.string.room_cart_empty),
+                            style = TextStyle(fontFamily = Inter, fontSize = 12.sp),
+                            color = NovaColors.TextTertiary,
+                        )
+                    } else {
+                        LazyColumn(
+                            Modifier.weight(1f, fill = false),
+                            contentPadding = PaddingValues(vertical = 4.dp, horizontal = 2.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            items(lines, key = { it.id }) { dish ->
+                                CartLine(
+                                    dish = dish,
+                                    qty = cart[dish.id] ?: 0,
+                                    price = price(dish.price * (cart[dish.id] ?: 0)),
+                                    onLess = {
+                                        if (cart[dish.id] == 1) orderFocus.requestFocus()
+                                        update(dish, -1)
+                                    },
+                                    onMore = { update(dish, 1) },
+                                )
+                            }
                         }
+                        Box(Modifier.fillMaxWidth().height(1.dp).background(NovaColors.Border))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            val totalStyle = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                            Text(stringResource(R.string.room_total), style = totalStyle, color = NovaColors.Text)
+                            Spacer(Modifier.weight(1f))
+                            Text(price(total), style = totalStyle, color = NovaColors.Text)
+                        }
+                        Text(stringResource(R.string.room_bill_note), style = TextStyle(fontFamily = Inter, fontSize = 10.5.sp), color = NovaColors.TextSecondary)
                     }
                 }
-                Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.room_total), style = MaterialTheme.typography.titleMedium, color = NovaColors.TextSecondary)
-                    Spacer(Modifier.weight(1f))
-                    Text(price(total), style = MaterialTheme.typography.titleMedium, color = NovaColors.Text)
-                }
-                NovaTile(
+                AccentButton(
+                    stringResource(if (sending) R.string.room_sending else R.string.room_order),
                     onClick = { submit() },
-                    modifier = Modifier.fillMaxWidth().height(50.dp).focusRequester(orderFocus),
-                    color = if (canOrder) Accent else NovaColors.SurfaceHigh,
-                ) {
-                    Text(
-                        stringResource(if (sending) R.string.room_sending else R.string.room_order),
-                        Modifier.align(Alignment.Center),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = if (canOrder) NovaColors.Text else NovaColors.TextTertiary,
-                    )
-                }
+                    modifier = Modifier.fillMaxWidth().focusRequester(orderFocus),
+                    enabled = canOrder,
+                )
             }
         }
 
@@ -276,71 +288,101 @@ private fun RoomService(config: HotelConfig) {
     }
 }
 
+/** Header colours of the dish cards in the mockup, used while a dish has no photo. */
+private val DishTints = listOf(
+    Color(0xFFE8590C), Color(0xFFF59F00), Color(0xFF12B886), Color(0xFFD6336C), Color(0xFF7950F2), Color(0xFF1C7ED6),
+)
+
 @Composable
-private fun DishCard(dish: Dish, qty: Int, price: String, modifier: Modifier, onClick: () -> Unit) {
-    NovaTile(onClick = onClick, modifier = modifier.fillMaxWidth()) {
+private fun DishCard(dish: Dish, tint: Color, qty: Int, price: String, modifier: Modifier, onClick: () -> Unit) {
+    NovaTile(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth().height(198.dp),
+        shape = RoundedCornerShape(13.5.dp),
+        color = NovaColors.Surface.copy(alpha = 0.92f),
+        idleBorderColor = Color.White.copy(alpha = 0.08f),
+    ) {
         Column {
             val image = rememberAssetBitmap(dish.image)
             Box(
                 Modifier
                     .fillMaxWidth()
                     .height(66.dp)
-                    .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
-                    .background(NovaColors.SurfaceHigh),
+                    .clip(RoundedCornerShape(topStart = 13.5.dp, topEnd = 13.5.dp))
+                    .background(if (dish.available) tint else NovaColors.SurfaceHigh),
                 contentAlignment = Alignment.Center,
             ) {
                 if (image != null) {
                     Image(image, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 } else {
-                    Text(dish.name.take(1), style = MaterialTheme.typography.headlineLarge, color = NovaColors.TextTertiary)
+                    Image(painterResource(R.drawable.ic_dish), null, Modifier.size(30.dp))
                 }
             }
-            Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
-                // Fixed line counts keep every card the same height.
+            Column(Modifier.weight(1f).padding(horizontal = 10.5.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
                     dish.name,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.75.sp),
                     color = NovaColors.Text,
-                    minLines = 2,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     dish.description,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = TextStyle(fontFamily = Inter, fontSize = 10.5.sp),
                     color = NovaColors.TextSecondary,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(Modifier.height(4.dp))
-                Text(if (dish.available) price else stringResource(R.string.pair_unavailable), style = MaterialTheme.typography.labelLarge, color = if (dish.available) NovaColors.Text else NovaColors.Error, maxLines = 1)
+                Spacer(Modifier.weight(1f))
+                Row(Modifier.height(27.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        if (dish.available) price else stringResource(R.string.pair_unavailable),
+                        Modifier.weight(1f),
+                        style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp),
+                        color = if (dish.available) NovaColors.Text else NovaColors.Error,
+                        maxLines = 1,
+                    )
+                    // Decorative: OK on the card adds the dish.
+                    if (dish.available) PlusBadge()
+                }
             }
         }
         if (qty > 0) {
             Text(
-                qty.toString(),
+                "×$qty",
                 Modifier
                     .align(Alignment.TopEnd)
                     .padding(6.dp)
-                    .background(Accent, RoundedCornerShape(14.dp))
-                    .padding(horizontal = 8.dp, vertical = 2.dp),
-                style = MaterialTheme.typography.labelLarge,
-                color = NovaColors.Text,
+                    .background(NovaColors.Background.copy(alpha = 0.75f), RoundedCornerShape(10.dp))
+                    .padding(horizontal = 7.dp, vertical = 2.dp),
+                style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp),
+                color = Color.White,
             )
         }
     }
 }
 
 @Composable
-private fun CartLine(dish: Dish, qtyPrice: String, onLess: () -> Unit, onMore: () -> Unit) {
+private fun PlusBadge() {
+    Box(Modifier.size(27.dp).background(Accent, CircleShape), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(10.dp)) {
+            val stroke = 2.dp.toPx()
+            drawLine(NovaColors.Background, Offset(0f, center.y), Offset(size.width, center.y), stroke, StrokeCap.Round)
+            drawLine(NovaColors.Background, Offset(center.x, 0f), Offset(center.x, size.height), stroke, StrokeCap.Round)
+        }
+    }
+}
+
+@Composable
+private fun CartLine(dish: Dish, qty: Int, price: String, onLess: () -> Unit, onMore: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(dish.name, style = MaterialTheme.typography.titleSmall, color = NovaColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(qtyPrice, style = MaterialTheme.typography.bodySmall, color = NovaColors.TextSecondary, maxLines = 1)
+            Text("${dish.name} ×$qty", style = TextStyle(fontFamily = Inter, fontSize = 12.sp), color = NovaColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(price, style = TextStyle(fontFamily = Inter, fontSize = 12.sp), color = NovaColors.TextOnSky, maxLines = 1)
         }
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(6.dp))
         QtyButton(plus = false, description = stringResource(R.string.room_less), onClick = onLess)
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(6.dp))
         QtyButton(plus = true, description = stringResource(R.string.room_more), onClick = onMore)
     }
 }
@@ -349,11 +391,12 @@ private fun CartLine(dish: Dish, qtyPrice: String, onLess: () -> Unit, onMore: (
 private fun QtyButton(plus: Boolean, description: String, onClick: () -> Unit) {
     NovaTile(
         onClick = onClick,
-        modifier = Modifier.size(32.dp).semantics { contentDescription = description },
-        shape = RoundedCornerShape(14.dp),
-        color = NovaColors.SurfaceHigh,
+        modifier = Modifier.size(27.dp).semantics { contentDescription = description },
+        shape = CircleShape,
+        color = ButtonFill,
+        idleBorderColor = ButtonBorder,
     ) {
-        Canvas(Modifier.size(12.dp).align(Alignment.Center)) {
+        Canvas(Modifier.size(10.dp).align(Alignment.Center)) {
             val stroke = 2.dp.toPx()
             drawLine(NovaColors.Text, Offset(0f, center.y), Offset(size.width, center.y), stroke, StrokeCap.Round)
             if (plus) drawLine(NovaColors.Text, Offset(center.x, 0f), Offset(center.x, size.height), stroke, StrokeCap.Round)
@@ -384,19 +427,17 @@ private fun NoticeOverlay(notice: Notice, onDismiss: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(22.dp))
-            NovaTile(
+            AccentButton(
+                stringResource(R.string.room_ok),
                 onClick = onDismiss,
                 // The panes stay composed underneath: keep D-pad focus inside the overlay.
-                modifier = Modifier.width(180.dp).height(48.dp).focusRequester(ok).focusProperties {
+                modifier = Modifier.width(180.dp).focusRequester(ok).focusProperties {
                     up = FocusRequester.Cancel
                     down = FocusRequester.Cancel
                     left = FocusRequester.Cancel
                     right = FocusRequester.Cancel
                 },
-                color = Accent,
-            ) {
-                Text(stringResource(R.string.room_ok), Modifier.align(Alignment.Center), style = MaterialTheme.typography.titleMedium, color = NovaColors.Text)
-            }
+            )
         }
     }
 }

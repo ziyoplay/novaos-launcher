@@ -263,19 +263,21 @@ fun PageScaffold(title: String?, room: String?, note: String? = null, content: @
                 Spacer(Modifier.width(13.5.dp))
                 Text(it, style = PageTitle, color = NovaColors.Text, maxLines = 1)
             }
-            note?.let {
+            if (note != null) {
                 Spacer(Modifier.width(13.5.dp))
                 Text(
-                    it,
-                    Modifier.weight(1f, fill = false),
+                    note,
+                    Modifier.weight(1f),
                     style = TextStyle(fontFamily = Inter, fontSize = 12.sp),
                     color = NovaColors.TextSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+            } else {
+                Spacer(Modifier.weight(1f))
             }
-            Spacer(Modifier.weight(1f))
             room?.let {
+                Spacer(Modifier.width(15.dp))
                 RoomChip(it)
                 Spacer(Modifier.width(15.dp))
             }
