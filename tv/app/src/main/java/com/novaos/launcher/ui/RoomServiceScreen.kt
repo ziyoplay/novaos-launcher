@@ -377,7 +377,12 @@ private fun PlusBadge() {
 private fun CartLine(dish: Dish, qty: Int, price: String, onLess: () -> Unit, onMore: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("${dish.name} ×$qty", style = TextStyle(fontFamily = Inter, fontSize = 12.sp), color = NovaColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // The name may wrap to a second line; the quantity sits after it and is never cut off.
+            Row(verticalAlignment = Alignment.Bottom) {
+                val style = TextStyle(fontFamily = Inter, fontSize = 12.sp, lineHeight = 15.sp)
+                Text(dish.name, Modifier.weight(1f, fill = false), style = style, color = NovaColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(" ×$qty", style = style, color = NovaColors.Text, maxLines = 1, softWrap = false)
+            }
             Text(price, style = TextStyle(fontFamily = Inter, fontSize = 12.sp), color = NovaColors.TextOnSky, maxLines = 1)
         }
         Spacer(Modifier.width(6.dp))
