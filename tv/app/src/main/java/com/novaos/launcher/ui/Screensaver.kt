@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -41,15 +42,16 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import androidx.tv.material3.Text
 import com.novaos.launcher.DayForecast
 import com.novaos.launcher.HotelConfig
@@ -70,18 +72,19 @@ import kotlinx.coroutines.delay
 private const val CHART_FROM_HOUR = 6
 private const val CHART_TO_HOUR = 21
 
+/** Text style of the huge clocks (letter spacing in em, as in the mockups). */
+private fun clockStyle(size: TextUnit, weight: FontWeight, tracking: Float) =
+    TextStyle(fontFamily = Manrope, fontWeight = weight, fontSize = size, letterSpacing = tracking.em)
+
 /**
- * The mockups' huge clocks use CSS line-height 0.95: a line box smaller than the font, centred on the glyphs.
- * The same here, so the name and the date sit as close to the digits as in the mockups.
+ * CSS line-height 0.95 of the mockups' huge clocks: a box of 0.95 × the font size with the glyphs centred in it
+ * (they draw past it). Compose's lineHeight does not shrink a line below the font's own height.
  */
-private fun clockStyle(size: TextUnit, weight: FontWeight, tracking: Float) = TextStyle(
-    fontFamily = Manrope,
-    fontWeight = weight,
-    fontSize = size,
-    lineHeight = 0.95.em,
-    letterSpacing = tracking.em,
-    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
-)
+private fun Modifier.cssLineHeight(fontSize: TextUnit) = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+    val height = (fontSize.toPx() * 0.95f).roundToInt()
+    layout(placeable.width, height) { placeable.place(0, (height - placeable.height) / 2) }
+}
 
 /** Secondary text colours of the night mockup (dimmer than [NovaColors.TextTertiary] used for the clock). */
 private val NightDate = Color(0xFF6B7482)
@@ -134,6 +137,7 @@ private fun DayScreensaver(config: HotelConfig, now: Long, minute: Int, weather:
                     )
                     Text(
                         formatSkeleton(now, locale, "Hm"),
+                        Modifier.cssLineHeight(157.5.sp),
                         style = clockStyle(157.5.sp, FontWeight.ExtraBold, -0.05f),
                         color = NovaColors.Text,
                         maxLines = 1,
@@ -332,6 +336,7 @@ private fun NightScreensaver(now: Long, weather: WeatherNow?) {
             ) {
                 Text(
                     formatSkeleton(now, locale, "Hm"),
+                    Modifier.cssLineHeight(150.sp),
                     style = clockStyle(150.sp, FontWeight.Bold, -0.04f),
                     color = NovaColors.TextTertiary,
                 )
