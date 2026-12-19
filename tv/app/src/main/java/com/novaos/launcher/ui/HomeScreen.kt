@@ -1,7 +1,6 @@
 package com.novaos.launcher.ui
 
 import android.content.Intent
-import android.provider.AlarmClock
 import android.provider.Settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -86,9 +85,7 @@ fun HomeScreen(config: HotelConfig, onOpen: (Screen) -> Unit) {
         MenuEntry(R.string.home_tv, R.string.home_tv_hint, R.drawable.ic_home_tv) { onOpen(Screen.Channels) },
         MenuEntry(R.string.home_room_service, R.string.home_room_service_hint, R.drawable.ic_home_room_service) { onOpen(Screen.RoomService) },
         MenuEntry(R.string.home_spa, R.string.home_spa_hint, R.drawable.ic_home_spa) { onOpen(Screen.Spa) },
-        MenuEntry(R.string.home_alarm, R.string.home_alarm_hint, R.drawable.ic_home_alarm) {
-            context.startOrNotify(Intent(AlarmClock.ACTION_SHOW_ALARMS), Intent(AlarmClock.ACTION_SET_ALARM))
-        },
+        MenuEntry(R.string.home_alarm, R.string.home_alarm_hint, R.drawable.ic_home_alarm) { onOpen(Screen.Alarm) },
         MenuEntry(R.string.home_city, R.string.home_city_hint, R.drawable.ic_home_city) { onOpen(Screen.City) },
         MenuEntry(R.string.home_cast, R.string.home_cast_hint, R.drawable.ic_home_cast) {
             context.startOrNotify(Intent(Settings.ACTION_CAST_SETTINGS), Intent(Settings.ACTION_SETTINGS))

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_keys">▲ ▼ меняют время, ◀ ▶ — часы или минуты</string>
+    <string name="alarm_set">Включить на %1$s</string>
+    <string name="alarm_cancel">Выключить</string>
+    <string name="alarm_on">Будильник зазвонит в %1$s</string>
+    <string name="alarm_off">Будильник выключен</string>
+    <string name="alarm_refused">Телевизор не разрешил будильник. Попросите ресепшн позвонить вам.</string>
+    <string name="alarm_warning">Если телевизор выключен или в режиме ожидания, будильник может не сработать. Время будильника видит ресепшн и может позвонить вам в номер.</string>
+    <string name="alarm_stop">Выключить</string>
+</resources>

@@ -164,14 +164,7 @@ private fun SectionPane(section: Section, config: HotelConfig, connection: Int, 
             val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
             SystemSettingsHint(R.string.settings_about_text, Settings.ACTION_DEVICE_INFO_SETTINGS, extra = {
                 Spacer(Modifier.width(12.dp))
-                NovaTile(onClick = onSetup, Modifier.height(42.dp), shape = RoundedCornerShape(12.dp), color = ButtonFill, idleBorderColor = ButtonBorder) {
-                    Text(
-                        stringResource(R.string.pair_server),
-                        Modifier.align(Alignment.Center).padding(horizontal = 18.dp),
-                        style = RowText.copy(fontWeight = FontWeight.SemiBold),
-                        color = NovaColors.Text,
-                    )
-                }
+                GlassButton(stringResource(R.string.pair_server), onSetup)
             }) {
                 InfoRow(R.string.settings_about_hotel, config.hotelName)
                 InfoRow(R.string.settings_about_room, config.roomNumber)

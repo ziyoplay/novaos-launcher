@@ -38,6 +38,7 @@ internal class HotelSession(context: Context) {
             .put("deviceOwner", owner)
         if (previous != null) {
             report.put("stayId", previous.stayId).put("readThrough", prefs.getLong("read", previous.readThrough))
+                .put("alarmTime", alarm(previous.stayId).orEmpty())
         }
         val json = try {
             api.sync(key, report)
@@ -56,8 +57,10 @@ internal class HotelSession(context: Context) {
             val changed = prefs.getString("stay", null) != next.stayId
             val seen = if (changed) next.readThrough else maxOf(next.readThrough, prefs.getLong("read", 0))
             val edit = prefs.edit().putString("snapshot", json).putString("stay", next.stayId).putLong("read", seen)
-            if (changed) edit.remove("basket")
+            // The basket and the alarm belong to the stay.
+            if (changed) edit.remove("basket").remove("alarm")
             check(edit.commit())
+            if (changed) WakeAlarm.schedule(app, null)
             return next.copy(readThrough = seen)
         }
     }
@@ -120,6 +123,24 @@ internal class HotelSession(context: Context) {
 
     fun saveBasket(stay: String, value: String?) = synchronized(lock) {
         if (prefs.getString("stay", null) == stay) prefs.edit().putString("basket", value).apply()
+    }
+
+    fun alarm(stay: String): String? =
+        if (prefs.getString("stay", null) == stay) prefs.getString("alarm", null) else null
+
+    /** Sets ("HH:mm") or clears (null) the alarm of [stay] and schedules it; false if the TV refused to schedule it. */
+    fun saveAlarm(stay: String, time: String?): Boolean = synchronized(lock) {
+        if (prefs.getString("stay", null) != stay) return false
+        prefs.edit().putString("alarm", time).apply()
+        WakeAlarm.schedule(app, time)
+    }
+
+    /** It has rung: the alarm is one-shot. */
+    fun alarmRang() = synchronized(lock) { prefs.edit().remove("alarm").apply() }
+
+    /** Alarms do not survive a reboot; the launcher starts at boot and sets it again. */
+    fun restoreAlarm() {
+        prefs.getString("stay", null)?.let { stay -> alarm(stay)?.let { WakeAlarm.schedule(app, it) } }
     }
 
     companion object {

@@ -240,6 +240,20 @@ internal fun AccentButton(text: String, onClick: () -> Unit, modifier: Modifier 
     }
 }
 
+/** The secondary button next to [AccentButton]: translucent white, like the header buttons. */
+@Composable
+internal fun GlassButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    NovaTile(onClick, modifier.height(42.dp), shape = RoundedCornerShape(12.dp), color = ButtonFill, idleBorderColor = ButtonBorder) {
+        Text(
+            text,
+            Modifier.align(Alignment.Center).padding(horizontal = 18.dp),
+            style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp),
+            color = NovaColors.Text,
+            maxLines = 1,
+        )
+    }
+}
+
 /** Screen title of the inner mockups: Manrope 800, 34 px. */
 internal val PageTitle = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 25.5.sp)
 

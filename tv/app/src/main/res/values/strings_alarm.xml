@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_keys">▲ ▼ change the time, ◀ ▶ hours or minutes</string>
+    <string name="alarm_set">Set for %1$s</string>
+    <string name="alarm_cancel">Turn off</string>
+    <string name="alarm_on">The alarm will ring at %1$s</string>
+    <string name="alarm_off">The alarm is off</string>
+    <string name="alarm_refused">This TV did not allow the alarm. Please ask reception for a wake-up call.</string>
+    <string name="alarm_warning">If the TV is off or in standby, the alarm may not ring. Reception sees the alarm time and can call your room.</string>
+    <string name="alarm_stop">Stop</string>
+</resources>

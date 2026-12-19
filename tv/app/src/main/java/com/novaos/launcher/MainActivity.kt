@@ -34,6 +34,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.tv.material3.Text
+import com.novaos.launcher.ui.AlarmRinging
+import com.novaos.launcher.ui.AlarmScreen
 import com.novaos.launcher.ui.AppsScreen
 import com.novaos.launcher.ui.ChannelsScreen
 import com.novaos.launcher.ui.HomeScreen
@@ -50,7 +52,7 @@ import com.novaos.launcher.ui.PairingScreen
 import com.novaos.launcher.ui.SplashScreen
 import kotlinx.coroutines.delay
 
-enum class Screen { Home, Settings, Language, RoomService, Channels, Apps, Spa, City, Messages }
+enum class Screen { Home, Settings, Language, RoomService, Channels, Apps, Spa, City, Messages, Alarm }
 
 class MainActivity : AppCompatActivity() {
 
@@ -60,6 +62,7 @@ class MainActivity : AppCompatActivity() {
     /** Uptime of the last remote/touch input, for the idle screensaver. Not state: it changes on every key. */
     private var lastInput = SystemClock.uptimeMillis()
     private var screensaver by mutableStateOf(false)
+    private var ringing by mutableStateOf(false)
 
     /** The key that closed the screensaver: its remaining events are swallowed so it does not also click the focused element. */
     private var wakeKey = KeyEvent.KEYCODE_UNKNOWN
@@ -79,23 +82,39 @@ class MainActivity : AppCompatActivity() {
             requestLan.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
         }
         val session = HotelSession(this)
+        session.restoreAlarm()
+        // Not after a recreation (language change): that would ring the same alarm again.
+        if (savedInstanceState == null) ring(intent)
         setContent {
             NovaTheme {
-                ConnectedLauncher(session, lanAllowed) { config, connection, openPairing ->
-                    NovaApp(
-                        config, connection, homePresses, screensaver, openPairing,
-                        idleMillis = { SystemClock.uptimeMillis() - lastInput },
-                        onIdle = { screensaver = true }, onWake = ::wake,
-                    )
+                Box(Modifier.fillMaxSize()) {
+                    ConnectedLauncher(session, lanAllowed) { config, connection, openPairing ->
+                        NovaApp(
+                            config, connection, homePresses, screensaver, openPairing,
+                            idleMillis = { SystemClock.uptimeMillis() - lastInput },
+                            onIdle = { screensaver = true }, onWake = ::wake,
+                        )
+                    }
+                    if (ringing) AlarmRinging(onStop = { ringing = false })
                 }
             }
         }
+    }
+
+    /** Opened by the wake-up alarm: ring over whatever is on screen, turning the screen on. */
+    private fun ring(intent: Intent?) {
+        if (intent?.action != WakeAlarm.ACTION) return
+        HotelSession(this).alarmRang()
+        setTurnScreenOn(true)
+        setShowWhenLocked(true)
+        ringing = true
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.hasCategory(Intent.CATEGORY_HOME)) homePresses++
         wake()
+        ring(intent)
     }
 
     // Coming back from another app (or HOME) starts the idle countdown afresh.
@@ -117,7 +136,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (screensaver && event.action == KeyEvent.ACTION_DOWN) {
+        if (screensaver && !ringing && event.action == KeyEvent.ACTION_DOWN) {
             wake()
             wakeKey = event.keyCode
         }
@@ -255,6 +274,7 @@ private fun NovaApp(
             Screen.Spa -> InfoScreen(Screen.Spa, config)
             Screen.City -> InfoScreen(Screen.City, config)
             Screen.Messages -> MessagesScreen(room, onRead = { readThrough = maxOf(readThrough, it) })
+            Screen.Alarm -> AlarmScreen(config)
         }
         // Drawn above the screen without taking focus, so focus is where it was once a key closes it.
         if (screensaver && idleAllowed) {
