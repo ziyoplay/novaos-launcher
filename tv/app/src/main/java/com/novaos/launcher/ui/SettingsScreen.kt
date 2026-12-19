@@ -69,7 +69,7 @@ private enum class Section(val label: Int) {
 }
 
 @Composable
-fun SettingsScreen(config: HotelConfig, onSetup: () -> Unit) {
+fun SettingsScreen(config: HotelConfig, connection: Int, onSetup: () -> Unit) {
     var selected by remember { mutableStateOf(Section.Language) }
     val firstFocus = remember { FocusRequester() }
     ScreenScaffold(stringResource(R.string.settings_title)) {
@@ -111,7 +111,7 @@ fun SettingsScreen(config: HotelConfig, onSetup: () -> Unit) {
             Column(Modifier.weight(1f).padding(start = 16.dp, top = 8.dp)) {
                 Text(stringResource(selected.label), style = MaterialTheme.typography.headlineSmall, color = NovaColors.Text)
                 Spacer(Modifier.height(14.dp))
-                SectionPane(selected, config, onSetup)
+                SectionPane(selected, config, connection, onSetup)
             }
         }
     }
@@ -119,7 +119,7 @@ fun SettingsScreen(config: HotelConfig, onSetup: () -> Unit) {
 }
 
 @Composable
-private fun SectionPane(section: Section, config: HotelConfig, onSetup: () -> Unit) {
+private fun SectionPane(section: Section, config: HotelConfig, connection: Int, onSetup: () -> Unit) {
     val context = LocalContext.current
     when (section) {
         Section.Language -> LanguageGrid(large = false)
@@ -138,6 +138,7 @@ private fun SectionPane(section: Section, config: HotelConfig, onSetup: () -> Un
             val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
             InfoRow(R.string.settings_about_hotel, config.hotelName)
             InfoRow(R.string.settings_about_room, config.roomNumber)
+            InfoRow(R.string.settings_about_server, stringResource(connection))
             InfoRow(R.string.settings_about_version, version)
             InfoRow(R.string.settings_about_android, Build.VERSION.RELEASE)
             InfoRow(R.string.settings_about_model, "${Build.MANUFACTURER} ${Build.MODEL}")

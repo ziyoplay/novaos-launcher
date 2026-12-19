@@ -20,7 +20,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,8 +32,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.novaos.launcher.ui.AppsScreen
 import com.novaos.launcher.ui.ChannelsScreen
@@ -82,9 +79,9 @@ class MainActivity : AppCompatActivity() {
         val session = HotelSession(this)
         setContent {
             NovaTheme {
-                ConnectedLauncher(session, lanAllowed) { config, openPairing ->
+                ConnectedLauncher(session, lanAllowed) { config, connection, openPairing ->
                     NovaApp(
-                        config, homePresses, screensaver, openPairing,
+                        config, connection, homePresses, screensaver, openPairing,
                         idleMillis = { SystemClock.uptimeMillis() - lastInput },
                         onIdle = { screensaver = true }, onWake = ::wake,
                     )
@@ -133,7 +130,8 @@ class MainActivity : AppCompatActivity() {
 @Composable
 private fun ConnectedLauncher(
     session: HotelSession, allowed: Boolean,
-    content: @Composable (HotelConfig, () -> Unit) -> Unit,
+    // The Int is the connection status string: shown only in Settings → About, staff see "offline" in the panel.
+    content: @Composable (HotelConfig, Int, () -> Unit) -> Unit,
 ) {
     var splash by rememberSaveable { mutableStateOf(true) }
     var changeServer by remember { mutableStateOf(false) }
@@ -198,22 +196,20 @@ private fun ConnectedLauncher(
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
             }
         }
-        key(room.stayId) {
-            content(room) { changeServer = true }
+        val connection = when {
+            !allowed -> R.string.pair_access
+            offline -> R.string.pair_offline
+            else -> R.string.settings_about_online
         }
-        if (!allowed || offline) {
-            Box(Modifier.fillMaxSize().padding(12.dp), contentAlignment = androidx.compose.ui.Alignment.BottomEnd) {
-                Text(stringResource(if (allowed) R.string.pair_offline else R.string.pair_access),
-                    Modifier.background(NovaColors.Background).padding(6.dp),
-                    style = MaterialTheme.typography.labelSmall, color = NovaColors.TextSecondary)
-            }
+        key(room.stayId) {
+            content(room, connection) { changeServer = true }
         }
     }
 }
 
 @Composable
 private fun NovaApp(
-    config: HotelConfig, homePresses: Int, screensaver: Boolean, openPairing: () -> Unit,
+    config: HotelConfig, connection: Int, homePresses: Int, screensaver: Boolean, openPairing: () -> Unit,
     idleMillis: () -> Long, onIdle: () -> Unit, onWake: () -> Unit,
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.Home) }
@@ -246,7 +242,7 @@ private fun NovaApp(
             Screen.Home -> saveable.SaveableStateProvider(Screen.Home) {
                 key(homePresses) { HomeScreen(config, onOpen = { screen = it }) }
             }
-            Screen.Settings -> SettingsScreen(config, onSetup = openPairing)
+            Screen.Settings -> SettingsScreen(config, connection, onSetup = openPairing)
             Screen.Language -> LanguageScreen()
             Screen.RoomService -> RoomServiceScreen(config)
             Screen.Channels -> ChannelsScreen(config)

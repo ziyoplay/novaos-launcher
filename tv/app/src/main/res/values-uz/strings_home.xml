@@ -14,7 +14,7 @@
     <string name="home_wifi_password">Parol</string>
     <string name="home_menu">Menyu</string>
     <string name="home_tv">TV kanallar</string>
-    <string name="home_tv_hint">Efir va sun’iy yo‘ldosh TV</string>
+    <string name="home_tv_hint">Yangiliklar, kino, sport</string>
     <string name="home_room_service">Xonaga xizmat</string>
     <string name="home_room_service_hint">Xonaga taom va ichimlik buyurtmasi</string>
     <string name="home_spa">Spa va xizmatlar</string>

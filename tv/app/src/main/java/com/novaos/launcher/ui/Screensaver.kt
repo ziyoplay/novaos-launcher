@@ -1,6 +1,8 @@
 package com.novaos.launcher.ui
 
 import android.app.AlarmManager
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -103,11 +105,19 @@ internal fun isNight(minute: Int, from: Int, to: Int): Boolean =
 fun ScreensaverContent(config: HotelConfig) {
     val now by rememberNow()
     val weather = config.weather?.let { rememberWeather(it).value }
-    val minute = Calendar.getInstance().run {
-        timeInMillis = now
-        get(Calendar.HOUR_OF_DAY) * 60 + get(Calendar.MINUTE)
+    val minute = minuteOfDay(now)
+    // An open screensaver fades between H and D at nightFrom/nightTo; black underneath, so the screen behind never shows through.
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+        Crossfade(isNight(minute, config.nightFrom, config.nightTo), animationSpec = tween(2_000), label = "mode") { night ->
+            if (night) NightScreensaver(now, weather) else DayScreensaver(config, now, minute, weather)
+        }
     }
-    if (isNight(minute, config.nightFrom, config.nightTo)) NightScreensaver(now, weather) else DayScreensaver(config, now, minute, weather)
+}
+
+/** Local minutes since midnight. */
+internal fun minuteOfDay(millis: Long): Int = Calendar.getInstance().run {
+    timeInMillis = millis
+    get(Calendar.HOUR_OF_DAY) * 60 + get(Calendar.MINUTE)
 }
 
 @Composable

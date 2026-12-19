@@ -24,6 +24,8 @@
     <string name="settings_about_version">NovaOS version</string>
     <string name="settings_about_android">Android version</string>
     <string name="settings_about_model">Model</string>
+    <string name="settings_about_server">Server connection</string>
+    <string name="settings_about_online">Connected</string>
     <string name="settings_about_text">More technical details are available in the TV\'s system settings.</string>
     <string name="settings_setup">Initial setup</string>
 </resources>

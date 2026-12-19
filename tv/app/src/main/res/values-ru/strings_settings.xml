@@ -24,6 +24,8 @@
     <string name="settings_about_version">Версия NovaOS</string>
     <string name="settings_about_android">Версия Android</string>
     <string name="settings_about_model">Модель</string>
+    <string name="settings_about_server">Связь с сервером</string>
+    <string name="settings_about_online">Есть</string>
     <string name="settings_about_text">Подробные технические сведения — в системных настройках телевизора.</string>
     <string name="settings_setup">Первоначальная настройка</string>
 </resources>

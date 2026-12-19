@@ -14,7 +14,7 @@
     <string name="home_wifi_password">Password</string>
     <string name="home_menu">Menu</string>
     <string name="home_tv">TV channels</string>
-    <string name="home_tv_hint">Terrestrial and satellite TV</string>
+    <string name="home_tv_hint">News, movies, sports</string>
     <string name="home_room_service">Room service</string>
     <string name="home_room_service_hint">Food and drinks to your room</string>
     <string name="home_spa">Spa &amp; services</string>

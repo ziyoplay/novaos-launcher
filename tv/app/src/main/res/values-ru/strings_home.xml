@@ -14,7 +14,7 @@
     <string name="home_wifi_password">Пароль</string>
     <string name="home_menu">Меню</string>
     <string name="home_tv">ТВ-каналы</string>
-    <string name="home_tv_hint">Эфирное и спутниковое ТВ</string>
+    <string name="home_tv_hint">Новости, кино, спорт</string>
     <string name="home_room_service">Рум-сервис</string>
     <string name="home_room_service_hint">Заказ еды и напитков в номер</string>
     <string name="home_spa">Спа и услуги</string>

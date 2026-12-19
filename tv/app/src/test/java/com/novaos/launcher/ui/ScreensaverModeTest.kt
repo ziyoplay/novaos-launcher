@@ -1,8 +1,10 @@
 package com.novaos.launcher.ui
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Calendar
 
 class ScreensaverModeTest {
 
@@ -33,5 +35,16 @@ class ScreensaverModeTest {
     fun `equal bounds mean the day screensaver all the time`() {
         assertFalse(night("23:00", from = "23:00", to = "23:00"))
         assertFalse(night("03:00", from = "23:00", to = "23:00"))
+    }
+
+    @Test
+    fun `open screensaver turns to night at nightFrom and back to day at nightTo`() {
+        // What the screensaver shows on each one-minute tick, from local wall-clock time.
+        fun ticks(hour: Int, minute: Int) = Calendar.getInstance().run {
+            set(2026, Calendar.DECEMBER, 19, hour, minute, 30)
+            (0..2).map { isNight(minuteOfDay(timeInMillis + it * 60_000L), at("23:00"), at("07:00")) }
+        }
+        assertEquals(listOf(false, true, true), ticks(22, 59))
+        assertEquals(listOf(true, false, false), ticks(6, 59))
     }
 }

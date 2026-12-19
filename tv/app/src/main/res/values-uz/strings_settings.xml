@@ -24,6 +24,8 @@
     <string name="settings_about_version">NovaOS versiyasi</string>
     <string name="settings_about_android">Android versiyasi</string>
     <string name="settings_about_model">Model</string>
+    <string name="settings_about_server">Server bilan aloqa</string>
+    <string name="settings_about_online">Bor</string>
     <string name="settings_about_text">Batafsil texnik maʼlumotlar televizorning tizim sozlamalarida.</string>
     <string name="settings_setup">Dastlabki sozlash</string>
 </resources>
