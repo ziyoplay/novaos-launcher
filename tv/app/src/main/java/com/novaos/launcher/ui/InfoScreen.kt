@@ -30,7 +30,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -43,6 +46,7 @@ import com.novaos.launcher.HotelConfig
 import com.novaos.launcher.InfoItem
 import com.novaos.launcher.R
 import com.novaos.launcher.Screen
+import com.novaos.launcher.qrImageBitmap
 import java.text.NumberFormat
 
 /** Spa and services, or the city guide: cards the administrator fills in on the "Hotel" page. */
@@ -62,7 +66,9 @@ fun InfoScreen(kind: Screen, config: HotelConfig) {
         } else {
             val locale = currentLocale()
             val number = remember(locale) { NumberFormat.getIntegerInstance(locale) }
-            InfoGrid(items) { item -> SpaCard(item, item.price?.let { "${number.format(it)} ${config.roomService.currency}".trimEnd() }) }
+            InfoGrid(items) { item ->
+                if (spa) SpaCard(item, item.price?.let { "${number.format(it)} ${config.roomService.currency}".trimEnd() }) else CityCard(item)
+            }
         }
     }
 }
@@ -123,6 +129,37 @@ private fun SpaCard(item: InfoItem, price: String?) {
                 if (price != null) {
                     Spacer(Modifier.width(8.dp))
                     Text(price, style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp), color = Color.White, maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
+/** Place, distance, description, and a QR code that opens the map on the guest's phone. */
+@Composable
+private fun CityCard(item: InfoItem) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 13.5.dp, vertical = 12.dp)) {
+        Text(item.title, style = TitleStyle, color = NovaColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (item.subtitle.isNotBlank()) {
+            Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                Image(painterResource(R.drawable.ic_home_city), null, Modifier.size(13.5.dp), colorFilter = ColorFilter.tint(Accent))
+                Spacer(Modifier.width(4.5.dp))
+                Text(item.subtitle, style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp), color = Accent, maxLines = 1)
+            }
+        }
+        Spacer(Modifier.height(7.5.dp))
+        Row(Modifier.weight(1f)) {
+            Text(item.details, Modifier.weight(1f), style = NoteStyle, color = NovaColors.TextSecondary, overflow = TextOverflow.Ellipsis)
+            item.mapUrl?.let { url ->
+                Spacer(Modifier.width(10.5.dp))
+                Column(Modifier.align(Alignment.Bottom), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    val size = 66.dp
+                    val px = with(LocalDensity.current) { size.roundToPx() }
+                    val qr = remember(url, px) { qrImageBitmap(url, px) }
+                    Box(Modifier.background(Color.White, RoundedCornerShape(7.5.dp)).padding(3.dp)) {
+                        Image(qr, null, Modifier.size(size), filterQuality = FilterQuality.None)
+                    }
+                    Text(stringResource(R.string.info_city_map), style = TextStyle(fontFamily = Inter, fontSize = 10.5.sp), color = NovaColors.TextTertiary)
                 }
             }
         }
