@@ -1,9 +1,6 @@
 package com.novaos.launcher.ui
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.gestures.BringIntoViewSpec
-import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,7 +15,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,7 +27,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -62,29 +57,13 @@ fun AppsScreen(room: String) {
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class) // BringIntoViewSpec
 @Composable
 private fun AppsGrid(apps: List<InstalledApp>) {
     val context = LocalContext.current
     val first = remember { FocusRequester() }
     // Only once: the first item is recomposed when scrolled back into view and must not steal focus then.
     var focused by remember { mutableStateOf(false) }
-    // Scroll a focused tile 12 dp clear of the edge: the grid clips, and the scaled tile and its ring stick out.
-    val margin = with(LocalDensity.current) { 12.dp.toPx() }
-    val spec = remember(margin) {
-        object : BringIntoViewSpec {
-            override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
-                val start = offset - margin
-                val end = offset + size + margin
-                return when {
-                    start < 0 -> start
-                    end > containerSize -> end - containerSize
-                    else -> 0f
-                }
-            }
-        }
-    }
-    CompositionLocalProvider(LocalBringIntoViewSpec provides spec) { LazyVerticalGrid(
+    FocusMargin { LazyVerticalGrid(
         columns = GridCells.Fixed(6),
         contentPadding = PaddingValues(start = 8.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(13.5.dp),

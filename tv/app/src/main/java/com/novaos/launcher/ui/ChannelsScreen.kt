@@ -2,21 +2,23 @@ package com.novaos.launcher.ui
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
 import android.os.Build
+import android.util.LruCache
 import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,21 +49,31 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -79,7 +91,6 @@ import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
-import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.novaos.launcher.Channel
 import com.novaos.launcher.HotelConfig
@@ -89,6 +100,7 @@ import com.novaos.launcher.R
 import com.novaos.launcher.loadEpg
 import com.novaos.launcher.openHttp
 import com.novaos.launcher.parseM3u
+import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -132,8 +144,8 @@ fun ChannelsScreen(config: HotelConfig) {
         else -> result.exceptionOrNull()?.let { stringResource(R.string.tv_error, it.message ?: it.javaClass.simpleName) }
             ?: stringResource(R.string.tv_empty)
     }
-    ScreenScaffold(title) {
-        Text(message, style = MaterialTheme.typography.titleMedium, color = NovaColors.TextSecondary)
+    PageScaffold(title, null) {
+        Text(message, style = TextStyle(fontFamily = Inter, fontSize = 15.sp), color = NovaColors.TextSecondary)
     }
 }
 
@@ -228,28 +240,29 @@ private fun ChannelBrowser(title: String, channels: List<Channel>, epgUrl: Strin
     // Transparent over the shared background; fullscreen video gets a solid frame around letterboxed streams.
     Box(Modifier.fillMaxSize().then(if (fullscreen) Modifier.background(NovaColors.Background) else Modifier).onGloballyPositioned { origin = it.positionInRoot() }) {
         if (!fullscreen) {
-            ScreenScaffold(title) {
-                Row(Modifier.fillMaxSize()) {
-                    LazyColumn(
-                        Modifier.weight(0.55f).fillMaxHeight(),
-                        // Recreated after fullscreen, so the list opens at the channel that was watched.
-                        state = rememberLazyListState(index),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        itemsIndexed(channels) { i, item ->
-                            val focus = remember { FocusRequester() }
-                            // Initial focus, and focus back on the watched channel after fullscreen.
-                            if (i == index) LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-                            ChannelRow(
-                                i + 1, item, epg[item.url].at(now), now,
-                                onClick = { fullscreen = true },
-                                modifier = Modifier.focusRequester(focus).onFocusChanged { if (it.isFocused) index = i },
-                            )
+            PageScaffold(title, null, note = pluralStringResource(R.plurals.tv_count, channels.size, channels.size)) {
+                Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(21.dp)) {
+                    FocusMargin {
+                        LazyColumn(
+                            Modifier.width(390.dp).fillMaxHeight(),
+                            // Recreated after fullscreen, so the list opens at the channel that was watched.
+                            state = rememberLazyListState(index),
+                            contentPadding = PaddingValues(vertical = 4.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.5.dp),
+                        ) {
+                            itemsIndexed(channels) { i, item ->
+                                val focus = remember { FocusRequester() }
+                                // Initial focus, and focus back on the watched channel after fullscreen.
+                                if (i == index) LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+                                ChannelRow(
+                                    i + 1, item, tint(i), epg[item.url].at(now), now, selected = i == index,
+                                    onClick = { fullscreen = true },
+                                    modifier = Modifier.focusRequester(focus).onFocusChanged { if (it.isFocused) index = i },
+                                )
+                            }
                         }
                     }
-                    Spacer(Modifier.width(24.dp))
-                    Preview(channel, epg[channel.url], now, Modifier.weight(0.45f), onFrame = { frame = it })
+                    Preview(index + 1, channel, tint(index), epg[channel.url], now, Modifier.weight(1f), onFrame = { frame = it })
                 }
             }
         }
@@ -269,11 +282,12 @@ private fun ChannelBrowser(title: String, channels: List<Channel>, epgUrl: Strin
             },
         ) {
             PlayerSurface(player, Modifier.fillMaxSize())
+            if (!fullscreen && !failed) LiveBadge(Modifier.padding(7.dp))
             if (failed) Unavailable(Modifier.align(Alignment.Center))
         }
         if (fullscreen) {
             FullscreenOverlay(
-                index + 1, channel, epg[channel.url].at(now),
+                index + 1, channel, tint(index), epg[channel.url].at(now),
                 onStep = { index = (index + it).mod(channels.size) },
                 onExit = { fullscreen = false },
             )
@@ -281,87 +295,183 @@ private fun ChannelBrowser(title: String, channels: List<Channel>, epgUrl: Strin
     }
 }
 
+/** The mockup's logo colours, for channels without a logo picture. */
+private val LogoTints = listOf(0xFF1C7ED6, 0xFFD6336C, 0xFF12B886, 0xFFF59F00, 0xFF7950F2, 0xFF2F9E44, 0xFFE8590C).map { Color(it) }
+
+private fun tint(index: Int) = LogoTints[index % LogoTints.size]
+
+/** Up to three letters for a channel without a logo: the initials of a multi-word name, else its first letters. */
+internal fun channelInitials(name: String): String {
+    val words = name.split(' ', '-', '_', '.').mapNotNull { word -> word.firstOrNull { it.isLetterOrDigit() } }
+    return (if (words.size >= 2) words.take(3).joinToString("") else name.filter { it.isLetterOrDigit() }.take(3)).uppercase()
+}
+
 private fun List<Programme>?.at(now: Long) = this?.firstOrNull { now >= it.start && now < it.stop }
 
+private fun span(programme: Programme, locale: java.util.Locale) =
+    "${formatSkeleton(programme.start, locale, "Hm")}–${formatSkeleton(programme.stop, locale, "Hm")}"
+
+/** A list row of the mockup. Without a guide only the number, logo and name: nothing is made up. */
 @Composable
-private fun ChannelRow(number: Int, channel: Channel, programme: Programme?, now: Long, onClick: () -> Unit, modifier: Modifier) {
-    NovaTile(onClick, modifier.fillMaxWidth()) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            NumberBadge(number)
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text(channel.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(
-                    programme?.title ?: channel.group.orEmpty(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = NovaColors.TextTertiary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (programme != null) ProgressLine(programme, now, Modifier.padding(top = 6.dp))
+private fun ChannelRow(number: Int, channel: Channel, tint: Color, programme: Programme?, now: Long, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    val locale = currentLocale()
+    NovaTile(
+        onClick,
+        modifier.fillMaxWidth().height(48.dp),
+        shape = RoundedCornerShape(10.5.dp),
+        color = Color(0xB3151A22),
+        focusedColor = NovaColors.SurfaceFocus,
+        idleBorder = false,
+    ) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.5.dp)) {
+            Text("$number", Modifier.width(30.dp), style = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp), color = NovaColors.TextSecondary, maxLines = 1)
+            ChannelLogo(channel, tint, 30.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        channel.name,
+                        Modifier.weight(1f),
+                        style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 12.75.sp),
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (programme != null) Text(span(programme, locale), style = TextStyle(fontFamily = Inter, fontSize = 10.5.sp), color = NovaColors.TextSecondary, maxLines = 1)
+                }
+                if (programme != null) {
+                    Text(programme.title, style = TextStyle(fontFamily = Inter, fontSize = 10.5.sp), color = Color(0xFFD5DAE2), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    ProgressLine(programme, now, if (selected) Accent else NovaColors.TextTertiary)
+                }
             }
         }
     }
 }
 
-// shortcut: channel logos are not loaded (no image-loading library), add one when logos are required.
+/** The tvg-logo picture, or the channel's initials on a colour tile while it loads or when there is none. */
 @Composable
-private fun NumberBadge(number: Int) {
-    Box(Modifier.size(36.dp).background(NovaColors.SurfaceHigh, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-        Text("$number", style = MaterialTheme.typography.titleSmall, color = NovaColors.TextSecondary)
+private fun ChannelLogo(channel: Channel, tint: Color, height: Dp) {
+    val logo = rememberLogo(channel.logo)
+    Box(
+        Modifier.size(height * 1.3f, height).clip(RoundedCornerShape(height * 0.2f)).background(if (logo != null) Color(0xFF2A313D) else tint),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (logo != null) {
+            Image(logo, null, Modifier.fillMaxSize().padding(height * 0.1f), contentScale = ContentScale.Fit)
+        } else {
+            Text(
+                channelInitials(channel.name),
+                style = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = (height.value * 0.35f).sp),
+                color = Color.White,
+                maxLines = 1,
+            )
+        }
     }
 }
 
+private val logos = LruCache<String, ImageBitmap>(64)
+
 @Composable
-private fun ProgressLine(programme: Programme, now: Long, modifier: Modifier = Modifier) {
+private fun rememberLogo(url: String?): ImageBitmap? = produceState(url?.let { logos[it] }, url) {
+    if (url == null || value != null) return@produceState
+    value = withContext(Dispatchers.IO) {
+        runCatching {
+            val connection = openHttp(url)
+            val bytes = try {
+                val out = ByteArrayOutputStream()
+                val buffer = ByteArray(8192)
+                connection.inputStream.use { input ->
+                    while (true) {
+                        val n = input.read(buffer)
+                        if (n < 0) break
+                        out.write(buffer, 0, n)
+                        require(out.size() <= 2 * 1024 * 1024) // a logo, not a poster
+                    }
+                }
+                out.toByteArray()
+            } finally {
+                connection.disconnect()
+            }
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+            var sample = 1
+            while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 160) sample *= 2
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })?.asImageBitmap()
+        }.getOrNull()
+    }?.also { logos.put(url, it) }
+}.value
+
+@Composable
+private fun ProgressLine(programme: Programme, now: Long, color: Color) {
     val progress = ((now - programme.start).toFloat() / (programme.stop - programme.start)).coerceIn(0f, 1f)
-    Box(modifier.fillMaxWidth().height(3.dp).background(NovaColors.Border, RoundedCornerShape(2.dp))) {
-        Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(Accent, RoundedCornerShape(2.dp)))
+    Box(Modifier.fillMaxWidth().height(3.dp).background(Color(0xFF2A313D), RoundedCornerShape(1.5.dp))) {
+        Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(color, RoundedCornerShape(1.5.dp)))
     }
 }
 
 @Composable
-private fun Preview(channel: Channel, programmes: List<Programme>?, now: Long, modifier: Modifier, onFrame: (Rect) -> Unit) {
+private fun Preview(number: Int, channel: Channel, tint: Color, programmes: List<Programme>?, now: Long, modifier: Modifier, onFrame: (Rect) -> Unit) {
     val locale = currentLocale()
     val current = programmes.at(now)
-    val next = programmes?.firstOrNull { it.start > now }
-    Column(modifier.padding(top = 10.dp)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(16.dp)).background(NovaColors.Surface)) {
+    val upcoming = programmes.orEmpty().filter { it.start >= now }.take(2)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.fillMaxWidth().height(255.dp).clip(RoundedCornerShape(15.dp)).background(NovaColors.Surface)) {
             // The video is laid over this spot. PlayerView draws on a SurfaceView, which ignores Compose clipping:
             // the inset keeps its square corners inside the rounded frame.
             Box(Modifier.fillMaxSize().padding(5.dp).onGloballyPositioned { onFrame(it.boundsInRoot()) })
         }
-        Spacer(Modifier.height(14.dp))
-        Text(channel.name, style = MaterialTheme.typography.titleLarge, color = NovaColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (current != null) {
-            Spacer(Modifier.height(6.dp))
-            Text(
-                "${formatSkeleton(current.start, locale, "Hm")}–${formatSkeleton(current.stop, locale, "Hm")}",
-                style = MaterialTheme.typography.labelLarge,
-                color = Accent,
-            )
-            Text(current.title, style = MaterialTheme.typography.bodyLarge, color = NovaColors.TextSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            ProgressLine(current, now, Modifier.padding(top = 8.dp))
-        } else if (channel.group != null) {
-            Text(channel.group, style = MaterialTheme.typography.bodyLarge, color = NovaColors.TextTertiary)
+            Column(verticalArrangement = Arrangement.spacedBy(4.5.dp)) {
+                Text(stringResource(R.string.tv_now, number, channel.name), style = TextStyle(fontFamily = Inter, fontSize = 11.25.sp), color = NovaColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(current.title, style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 19.5.sp), color = NovaColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(span(current, locale), style = TextStyle(fontFamily = Inter, fontSize = 11.25.sp), color = NovaColors.TextSecondary)
+            }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ChannelLogo(channel, tint, 36.dp)
+                Text(channel.name, style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 19.5.sp), color = NovaColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
         }
-        if (next != null) {
-            Spacer(Modifier.height(10.dp))
-            Text(
-                stringResource(R.string.tv_next, next.title, formatSkeleton(next.start, locale, "Hm")),
-                style = MaterialTheme.typography.bodyMedium,
-                color = NovaColors.TextTertiary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+        if (upcoming.isNotEmpty()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                upcoming.forEachIndexed { i, programme ->
+                    val label = stringResource(if (i == 0) R.string.tv_next_at else R.string.tv_later_at, formatSkeleton(programme.start, locale, "Hm"))
+                    NextCard(label, programme.title, Modifier.weight(1f))
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun NextCard(label: String, title: String, modifier: Modifier) {
+    val shape = RoundedCornerShape(10.5.dp)
+    Column(
+        modifier
+            .background(Color(0xEB151A22), shape)
+            .border(1.dp, Color.White.copy(alpha = 0.08f), shape)
+            .padding(horizontal = 10.5.dp, vertical = 9.dp),
+        verticalArrangement = Arrangement.spacedBy(2.25.dp),
+    ) {
+        Text(label, style = TextStyle(fontFamily = Inter, fontSize = 9.75.sp), color = NovaColors.TextSecondary, maxLines = 1)
+        Text(title, style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 12.sp), color = NovaColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun LiveBadge(modifier: Modifier) {
+    Text(
+        "LIVE",
+        modifier.background(Color(0xFFF03E3E), RoundedCornerShape(4.5.dp)).padding(horizontal = 7.5.dp, vertical = 3.dp),
+        style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 9.75.sp, letterSpacing = 0.05.em),
+        color = Color.White,
+    )
 }
 
 @Composable
 private fun FullscreenOverlay(
     number: Int,
     channel: Channel,
+    tint: Color,
     programme: Programme?,
     onStep: (Int) -> Unit,
     onExit: () -> Unit,
@@ -395,16 +505,17 @@ private fun FullscreenOverlay(
                 Modifier
                     .padding(horizontal = SafeHorizontal, vertical = SafeVertical)
                     .widthIn(max = 420.dp)
-                    .background(NovaColors.SurfaceHigh.copy(alpha = 0.92f), RoundedCornerShape(16.dp))
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .background(NovaColors.SurfaceHigh.copy(alpha = 0.92f), RoundedCornerShape(15.dp))
+                    .padding(horizontal = 15.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                NumberBadge(number)
-                Spacer(Modifier.width(14.dp))
+                Text("$number", style = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 19.5.sp), color = NovaColors.TextSecondary)
+                ChannelLogo(channel, tint, 36.dp)
                 Column {
-                    Text(channel.name, style = MaterialTheme.typography.titleLarge, color = NovaColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(channel.name, style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Bold, fontSize = 16.5.sp), color = NovaColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (programme != null) {
-                        Text(programme.title, style = MaterialTheme.typography.bodyMedium, color = NovaColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(programme.title, style = TextStyle(fontFamily = Inter, fontSize = 12.sp), color = NovaColors.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -416,8 +527,8 @@ private fun FullscreenOverlay(
 private fun Unavailable(modifier: Modifier) {
     Text(
         stringResource(R.string.tv_unavailable),
-        modifier.background(NovaColors.SurfaceHigh, RoundedCornerShape(14.dp)).padding(horizontal = 16.dp, vertical = 8.dp),
-        style = MaterialTheme.typography.titleMedium,
+        modifier.background(NovaColors.SurfaceHigh, RoundedCornerShape(10.5.dp)).padding(horizontal = 15.dp, vertical = 7.5.dp),
+        style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp),
         color = NovaColors.Text,
     )
 }

@@ -4,7 +4,13 @@
     <string name="tv_loading">Loading channels…</string>
     <string name="tv_error">Could not load the playlist: %1$s</string>
     <string name="tv_empty">The playlist has no channels</string>
-    <string name="tv_not_configured">TV is not set up yet. Please contact reception.</string>
+    <string name="tv_not_configured">Channels are not set up yet</string>
     <string name="tv_unavailable">Channel unavailable</string>
-    <string name="tv_next">Next: %1$s · %2$s</string>
+    <string name="tv_now">%1$d · %2$s · now</string>
+    <string name="tv_next_at">Next · %1$s</string>
+    <string name="tv_later_at">Later · %1$s</string>
+    <plurals name="tv_count">
+        <item quantity="one">%d channel</item>
+        <item quantity="other">%d channels</item>
+    </plurals>
 </resources>

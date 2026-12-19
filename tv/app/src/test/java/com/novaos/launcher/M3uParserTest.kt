@@ -34,7 +34,7 @@ class M3uParserTest {
             http://s/news
             """.trimIndent(),
         ).channels.single()
-        assertEquals(Channel("News HD, live", "http://s/news", "News, Info", "news.ru", "News, HD"), c)
+        assertEquals(Channel("News HD, live", "http://s/news", "News, Info", "news.ru", "News, HD", "http://l/n.png"), c)
     }
 
     @Test

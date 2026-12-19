@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
+import android.media.tv.TvContract
 import android.text.format.DateFormat
 import android.widget.Toast
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
@@ -15,8 +16,11 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -33,9 +37,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -45,6 +51,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -197,6 +204,9 @@ private fun Context.startSafely(intent: Intent): Boolean = try {
     false
 }
 
+/** Opens the TV's own live-TV app (tuner and operator channels, Android TV input framework); false if it has none. */
+fun Context.openTvApp(): Boolean = startSafely(Intent(Intent.ACTION_VIEW, TvContract.Channels.CONTENT_URI))
+
 /** Starts the first intent the TV can handle; otherwise shows a short notice. */
 fun Context.startOrNotify(vararg intents: Intent) {
     if (intents.none { startSafely(it) }) {
@@ -303,28 +313,25 @@ fun PageScaffold(title: String?, room: String?, note: String? = null, content: @
     }
 }
 
-/** Layout of the TV channels screen (not yet redone to the mockups): logo + title on the left, back hint + clock on the right. */
+/**
+ * Scrolls a focused item 12 dp clear of a lazy list's edge: lists clip, and the scaled tile and its ring stick out.
+ */
+@OptIn(ExperimentalFoundationApi::class) // BringIntoViewSpec
 @Composable
-fun ScreenScaffold(
-    title: String,
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    Column(
-        modifier
-            .fillMaxSize()
-            .padding(horizontal = SafeHorizontal, vertical = SafeVertical),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            NovaLogo(26.dp)
-            Spacer(Modifier.width(12.dp))
-            Text(title, style = MaterialTheme.typography.headlineMedium, color = NovaColors.Text)
-            Spacer(Modifier.weight(1f))
-            Text(stringResource(R.string.back_hint), style = MaterialTheme.typography.bodyMedium, color = NovaColors.TextTertiary)
-            Spacer(Modifier.width(20.dp))
-            ClockText()
+fun FocusMargin(content: @Composable () -> Unit) {
+    val margin = with(LocalDensity.current) { 12.dp.toPx() }
+    val spec = remember(margin) {
+        object : BringIntoViewSpec {
+            override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+                val start = offset - margin
+                val end = offset + size + margin
+                return when {
+                    start < 0 -> start
+                    end > containerSize -> end - containerSize
+                    else -> 0f
+                }
+            }
         }
-        Spacer(Modifier.size(20.dp))
-        Column(Modifier.weight(1f).fillMaxSize(), content = content)
     }
+    CompositionLocalProvider(LocalBringIntoViewSpec provides spec, content = content)
 }

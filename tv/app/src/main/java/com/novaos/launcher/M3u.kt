@@ -6,6 +6,8 @@ data class Channel(
     val group: String?,
     val tvgId: String?,
     val tvgName: String?,
+    /** tvg-logo: picture URL of the channel's logo. */
+    val logo: String? = null,
 )
 
 data class Playlist(val channels: List<Channel>, val epgUrl: String?)
@@ -62,5 +64,6 @@ private fun channel(info: String?, extGroup: String?, url: String): Channel {
         group = a["group-title"] ?: extGroup,
         tvgId = a["tvg-id"],
         tvgName = tvgName,
+        logo = a["tvg-logo"],
     )
 }

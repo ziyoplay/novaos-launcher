@@ -4,7 +4,13 @@
     <string name="tv_loading">Kanallar yuklanmoqda…</string>
     <string name="tv_error">Pleylistni yuklab bo‘lmadi: %1$s</string>
     <string name="tv_empty">Pleylistda kanallar yo‘q</string>
-    <string name="tv_not_configured">Televideniye hali sozlanmagan. Qabulxonaga murojaat qiling.</string>
+    <string name="tv_not_configured">Kanallar hali sozlanmagan</string>
     <string name="tv_unavailable">Kanal mavjud emas</string>
-    <string name="tv_next">Keyingi: %1$s · %2$s</string>
+    <string name="tv_now">%1$d · %2$s · hozir</string>
+    <string name="tv_next_at">Keyingi · %1$s</string>
+    <string name="tv_later_at">Keyin · %1$s</string>
+    <plurals name="tv_count">
+        <item quantity="one">%d ta kanal</item>
+        <item quantity="other">%d ta kanal</item>
+    </plurals>
 </resources>

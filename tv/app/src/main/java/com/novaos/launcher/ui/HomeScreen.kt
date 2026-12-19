@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
@@ -78,8 +79,12 @@ private class MenuEntry(val label: Int, val hint: Int, val icon: Int, val onClic
 
 @Composable
 fun HomeScreen(config: HotelConfig, onOpen: (Screen) -> Unit) {
+    val context = LocalContext.current
     val menu = listOf(
-        MenuEntry(R.string.home_tv, R.string.home_tv_hint, R.drawable.ic_home_tv) { onOpen(Screen.Channels) },
+        // Without a playlist from the panel the TV's own channels app; failing that, the screen says channels are not set up.
+        MenuEntry(R.string.home_tv, R.string.home_tv_hint, R.drawable.ic_home_tv) {
+            if (config.playlistUrl != null || !context.openTvApp()) onOpen(Screen.Channels)
+        },
         MenuEntry(R.string.home_room_service, R.string.home_room_service_hint, R.drawable.ic_home_room_service) { onOpen(Screen.RoomService) },
         MenuEntry(R.string.home_spa, R.string.home_spa_hint, R.drawable.ic_home_spa) { onOpen(Screen.Spa) },
         MenuEntry(R.string.home_alarm, R.string.home_alarm_hint, R.drawable.ic_home_alarm) { onOpen(Screen.Alarm) },
