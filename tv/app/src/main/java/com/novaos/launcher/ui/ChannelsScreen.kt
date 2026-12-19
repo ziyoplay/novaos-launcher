@@ -141,8 +141,8 @@ fun ChannelsScreen(config: HotelConfig) {
     val message = when {
         url == null -> stringResource(R.string.tv_not_configured)
         result == null -> stringResource(R.string.tv_loading)
-        else -> result.exceptionOrNull()?.let { stringResource(R.string.tv_error, it.message ?: it.javaClass.simpleName) }
-            ?: stringResource(R.string.tv_empty)
+        result.isFailure -> stringResource(R.string.tv_error)
+        else -> stringResource(R.string.tv_empty)
     }
     PageScaffold(title, null) {
         Text(message, style = TextStyle(fontFamily = Inter, fontSize = 15.sp), color = NovaColors.TextSecondary)

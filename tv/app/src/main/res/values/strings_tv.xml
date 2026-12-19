@@ -2,7 +2,7 @@
 <resources>
     <string name="tv_title">TV channels</string>
     <string name="tv_loading">Loading channels…</string>
-    <string name="tv_error">Could not load the playlist: %1$s</string>
+    <string name="tv_error">Could not load the playlist</string>
     <string name="tv_empty">The playlist has no channels</string>
     <string name="tv_not_configured">Channels are not set up yet</string>
     <string name="tv_unavailable">Channel unavailable</string>

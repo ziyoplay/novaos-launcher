@@ -2,7 +2,7 @@
 <resources>
     <string name="tv_title">TV kanallar</string>
     <string name="tv_loading">Kanallar yuklanmoqda…</string>
-    <string name="tv_error">Pleylistni yuklab bo‘lmadi: %1$s</string>
+    <string name="tv_error">Pleylistni yuklab bo‘lmadi</string>
     <string name="tv_empty">Pleylistda kanallar yo‘q</string>
     <string name="tv_not_configured">Kanallar hali sozlanmagan</string>
     <string name="tv_unavailable">Kanal mavjud emas</string>

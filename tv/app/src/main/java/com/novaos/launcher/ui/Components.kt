@@ -3,6 +3,7 @@ package com.novaos.launcher.ui
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.media.tv.TvContract
 import android.text.format.DateFormat
@@ -204,8 +205,12 @@ private fun Context.startSafely(intent: Intent): Boolean = try {
     false
 }
 
-/** Opens the TV's own live-TV app (tuner and operator channels, Android TV input framework); false if it has none. */
-fun Context.openTvApp(): Boolean = startSafely(Intent(Intent.ACTION_VIEW, TvContract.Channels.CONTENT_URI))
+/**
+ * Opens the TV's own live-TV app (tuner and operator channels, Android TV input framework); false if it has none.
+ * The feature check matters: without a TV provider any app that views content:// links answers the intent.
+ */
+fun Context.openTvApp(): Boolean =
+    packageManager.hasSystemFeature(PackageManager.FEATURE_LIVE_TV) && startSafely(Intent(Intent.ACTION_VIEW, TvContract.Channels.CONTENT_URI))
 
 /** Starts the first intent the TV can handle; otherwise shows a short notice. */
 fun Context.startOrNotify(vararg intents: Intent) {

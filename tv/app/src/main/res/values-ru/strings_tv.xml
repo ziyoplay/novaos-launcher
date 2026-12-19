@@ -2,7 +2,7 @@
 <resources>
     <string name="tv_title">ТВ-каналы</string>
     <string name="tv_loading">Загрузка каналов…</string>
-    <string name="tv_error">Не удалось загрузить плейлист: %1$s</string>
+    <string name="tv_error">Не удалось загрузить плейлист</string>
     <string name="tv_empty">В плейлисте нет каналов</string>
     <string name="tv_not_configured">Каналы пока не настроены</string>
     <string name="tv_unavailable">Канал недоступен</string>
