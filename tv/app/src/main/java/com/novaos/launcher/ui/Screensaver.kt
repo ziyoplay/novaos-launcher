@@ -5,6 +5,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,7 +32,6 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -41,14 +41,15 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import com.novaos.launcher.DayForecast
 import com.novaos.launcher.HotelConfig
@@ -57,26 +58,33 @@ import com.novaos.launcher.WeatherNow
 import com.novaos.launcher.formatDegrees
 import com.novaos.launcher.weatherDescription
 import com.novaos.launcher.weatherIcon
-import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.random.Random
+import kotlinx.coroutines.delay
 
 /** The temperature curve spans these hours of today, as in the "Заставка H" mockup. */
 private const val CHART_FROM_HOUR = 6
 private const val CHART_TO_HOUR = 21
 
 /**
- * Cuts [top] and [bottom] off the laid-out box (the glyphs still draw in full): the huge clock fonts carry a lot of
- * empty ascent and descent, and the mockups put the name and the date right next to the digits.
+ * The mockups' huge clocks use CSS line-height 0.95: a line box smaller than the font, centred on the glyphs.
+ * The same here, so the name and the date sit as close to the digits as in the mockups.
  */
-private fun Modifier.trimVertical(top: Dp, bottom: Dp) = layout { measurable, constraints ->
-    val placeable = measurable.measure(constraints)
-    val cut = top.roundToPx()
-    layout(placeable.width, (placeable.height - cut - bottom.roundToPx()).coerceAtLeast(0)) { placeable.place(0, -cut) }
-}
+private fun clockStyle(size: TextUnit, weight: FontWeight, tracking: Float) = TextStyle(
+    fontFamily = Manrope,
+    fontWeight = weight,
+    fontSize = size,
+    lineHeight = 0.95.em,
+    letterSpacing = tracking.em,
+    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+)
+
+/** Secondary text colours of the night mockup (dimmer than [NovaColors.TextTertiary] used for the clock). */
+private val NightDate = Color(0xFF6B7482)
+private val NightText = Color(0xFF7A8392)
 
 /** True if [minute] (since midnight) is in the night window [from, to), which may cross midnight; from == to means no night. */
 internal fun isNight(minute: Int, from: Int, to: Int): Boolean =
@@ -108,27 +116,32 @@ private fun DayScreensaver(config: HotelConfig, now: Long, minute: Int, weather:
         NovaBackground(config.background)
         // A hotel photo can be bright: dim it so the white clock stays readable (the built-in sky is dark already).
         if (config.background != null) Box(Modifier.fillMaxSize().background(NovaColors.Background.copy(alpha = 0.5f)))
+        // Sizes follow the Saver H mockup (1280x720 px canvas) at 0.75 dp per px.
         Column(Modifier.fillMaxSize()) {
             Row(
-                Modifier.weight(3f).fillMaxWidth().padding(horizontal = 60.dp),
+                Modifier.weight(1f).fillMaxWidth().padding(start = 60.dp, end = 60.dp, top = 42.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(Modifier.weight(1f)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.5.dp)) {
                     Text(
                         config.hotelName,
-                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                        style = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 16.5.sp),
                         color = NovaColors.TextSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         formatSkeleton(now, locale, "Hm"),
-                        Modifier.trimVertical(top = 38.dp, bottom = 30.dp),
-                        style = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 160.sp, lineHeight = 168.sp),
+                        style = clockStyle(157.5.sp, FontWeight.ExtraBold, -0.05f),
                         color = NovaColors.Text,
                         maxLines = 1,
                     )
-                    Text(longDate(now, locale), style = TextStyle(fontFamily = Inter, fontSize = 28.sp, lineHeight = 34.sp), color = NovaColors.Text)
+                    // Manrope 500 of the mockup is not bundled: the nearest weight, 600, is used.
+                    Text(
+                        longDate(now, locale),
+                        style = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.Medium, fontSize = 25.5.sp),
+                        color = NovaColors.TextOnSky,
+                    )
                 }
                 if (weather != null) {
                     Spacer(Modifier.width(32.dp))
@@ -136,7 +149,7 @@ private fun DayScreensaver(config: HotelConfig, now: Long, minute: Int, weather:
                 }
             }
             if (weather != null && today != null) {
-                TodayTemperature(today, minute, weather.temperatureC, Modifier.weight(1f))
+                TodayTemperature(today, minute, weather.temperatureC, Modifier.height(135.dp))
             }
         }
     }
@@ -145,33 +158,37 @@ private fun DayScreensaver(config: HotelConfig, now: Long, minute: Int, weather:
 /** Semi-transparent card: now (icon, temperature, description, feels like), then the next 3 days. */
 @Composable
 private fun WeatherCard(weather: WeatherNow, locale: Locale) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(18.dp)
     Column(
         Modifier
             .width(225.dp)
-            .background(NovaColors.Surface.copy(alpha = 0.72f), shape)
-            .border(1.dp, NovaColors.Border.copy(alpha = 0.6f), shape)
-            .padding(20.dp),
+            .background(NovaColors.Background.copy(alpha = 0.55f), shape)
+            .border(1.dp, Color.White.copy(alpha = 0.12f), shape)
+            .padding(horizontal = 19.5.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Image(painterResource(weatherIcon(weather.code, weather.isDay)), null, Modifier.size(42.dp))
-            Spacer(Modifier.width(14.dp))
+            Image(painterResource(weatherIcon(weather.code, weather.isDay)), null, Modifier.size(45.dp))
+            Spacer(Modifier.width(10.5.dp))
             Text(
                 formatDegrees(weather.temperatureC),
-                style = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 46.sp, lineHeight = 52.sp),
+                style = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 48.sp, lineHeight = 48.sp),
                 color = NovaColors.Text,
             )
         }
-        Spacer(Modifier.height(8.dp))
-        Text(stringResource(weatherDescription(weather.code)), style = MaterialTheme.typography.titleLarge, color = NovaColors.Text)
+        Text(
+            stringResource(weatherDescription(weather.code)),
+            style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp),
+            color = NovaColors.Text,
+        )
         Text(
             stringResource(R.string.ss_feels_like, formatDegrees(weather.apparentC)),
-            style = MaterialTheme.typography.bodyLarge,
+            style = TextStyle(fontFamily = Inter, fontSize = 12.sp),
             color = NovaColors.TextSecondary,
         )
         val days = weather.daily.drop(1).take(3)
         if (days.isNotEmpty()) {
-            Box(Modifier.padding(vertical = 14.dp).fillMaxWidth().height(1.dp).background(NovaColors.Border))
+            Box(Modifier.padding(vertical = 6.dp).fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.14f)))
             days.forEach { ForecastRow(it, locale) }
         }
     }
@@ -179,18 +196,20 @@ private fun WeatherCard(weather: WeatherNow, locale: Locale) {
 
 @Composable
 private fun ForecastRow(day: DayForecast, locale: Locale) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(dayName(day.date, locale), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = NovaColors.Text)
-        Image(painterResource(weatherIcon(day.code)), null, Modifier.size(18.dp))
+    val style = TextStyle(fontFamily = Inter, fontSize = 12.75.sp)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(dayName(day.date, locale), Modifier.width(33.dp), style = style, color = NovaColors.TextOnSky, maxLines = 1)
+        Image(painterResource(weatherIcon(day.code)), null, Modifier.size(19.5.dp))
         Text(
             buildAnnotatedString {
-                withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = NovaColors.Text)) { append(formatDegrees(day.maxC)) }
+                withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = NovaColors.Text)) { append(formatDegrees(day.maxC)) }
                 append(' ')
                 withStyle(SpanStyle(color = NovaColors.TextSecondary)) { append(formatDegrees(day.minC)) }
             },
-            Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyLarge,
+            Modifier.width(67.5.dp),
+            style = style,
             textAlign = TextAlign.End,
+            maxLines = 1,
         )
     }
 }
@@ -201,24 +220,33 @@ private fun TodayTemperature(hourly: List<Int>, minute: Int, nowC: Int, modifier
     Column(
         modifier
             .fillMaxWidth()
-            .background(NovaColors.Background.copy(alpha = 0.6f))
-            .padding(start = 60.dp, end = 60.dp, top = 14.dp, bottom = 8.dp),
+            .background(NovaColors.Background.copy(alpha = 0.45f))
+            .padding(start = 60.dp, end = 60.dp, top = 13.5.dp, bottom = 15.dp),
+        verticalArrangement = Arrangement.spacedBy(4.5.dp),
     ) {
-        Text(stringResource(R.string.ss_today_temperature), style = MaterialTheme.typography.titleMedium, color = NovaColors.TextSecondary)
+        Text(
+            stringResource(R.string.ss_today_temperature),
+            style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp),
+            color = NovaColors.TextSecondary,
+        )
         TemperatureChart(hourly.subList(CHART_FROM_HOUR, CHART_TO_HOUR + 1), minute, nowC, Modifier.fillMaxSize())
     }
 }
 
+/** Hour labels under the chart; the mockup skips 18:00. */
+private val CHART_LABEL_HOURS = listOf(6, 9, 12, 15, 21)
+
 @Composable
 private fun TemperatureChart(temps: List<Int>, minute: Int, nowC: Int, modifier: Modifier) {
     val measurer = rememberTextMeasurer()
-    val valueStyle = MaterialTheme.typography.titleMedium.copy(color = NovaColors.Text, fontWeight = FontWeight.ExtraBold)
-    val axisStyle = MaterialTheme.typography.bodyMedium.copy(color = NovaColors.TextSecondary)
+    // The mockup's values are Inter 700; 600 is the boldest Inter bundled.
+    val valueStyle = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, color = Color.White)
+    val axisStyle = TextStyle(fontFamily = Inter, fontSize = 11.25.sp, color = NovaColors.TextSecondary)
     Canvas(modifier) {
-        val axisY = size.height - measurer.measure("00:00", axisStyle).size.height - 6.dp.toPx()
-        val top = measurer.measure("+0°", valueStyle).size.height + 8.dp.toPx()
-        val bottom = axisY - 10.dp.toPx()
-        val inset = 24.dp.toPx() // room for the edge labels
+        val axisY = size.height - measurer.measure("00:00", axisStyle).size.height - 6.dp.toPx() // hour labels sit 6dp below
+        val top = measurer.measure("+0°", valueStyle).size.height + 6.dp.toPx()
+        val bottom = axisY - 12.dp.toPx()
+        val inset = 15.dp.toPx() // room for the edge labels
         val lo = temps.min()
         val span = (temps.max() - lo).coerceAtLeast(1)
         val points = temps.mapIndexed { i, t ->
@@ -232,8 +260,8 @@ private fun TemperatureChart(temps: List<Int>, minute: Int, nowC: Int, modifier:
             drawText(layout, topLeft = Offset(x, y))
         }
 
-        drawLine(NovaColors.Border, Offset(0f, axisY), Offset(size.width, axisY), 1.dp.toPx())
-        for (hour in CHART_FROM_HOUR..CHART_TO_HOUR step 3) {
+        drawLine(Color.White.copy(alpha = 0.2f), Offset(0f, axisY), Offset(size.width, axisY), 1.dp.toPx())
+        for (hour in CHART_LABEL_HOURS) {
             label("%02d:00".format(Locale.ROOT, hour), Offset(points[hour - CHART_FROM_HOUR].x, axisY), axisStyle, above = false)
         }
 
@@ -266,7 +294,7 @@ private fun TemperatureChart(temps: List<Int>, minute: Int, nowC: Int, modifier:
         place(points.lastIndex.toFloat(), formatDegrees(temps.last()), points.last())
         val warmest = temps.indexOf(temps.max())
         place(warmest.toFloat(), formatDegrees(temps[warmest]), points[warmest])
-        nowPoint?.let { drawCircle(Color.White, 6.dp.toPx(), it) }
+        nowPoint?.let { drawCircle(Color.White, 5.25.dp.toPx(), it) }
     }
 }
 
@@ -294,29 +322,37 @@ private fun NightScreensaver(now: Long, weather: WeatherNow?) {
     }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         Box(Modifier.fillMaxSize().offset { shift }) {
-            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+            // Sizes follow the Saver D mockup (1280x720 px canvas) at 0.75 dp per px.
+            Column(
+                Modifier.align(Alignment.Center),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(13.5.dp),
+            ) {
                 Text(
                     formatSkeleton(now, locale, "Hm"),
-                    Modifier.trimVertical(top = 0.dp, bottom = 16.dp),
-                    style = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 150.sp, lineHeight = 160.sp),
+                    style = clockStyle(150.sp, FontWeight.Bold, -0.04f),
                     color = NovaColors.TextTertiary,
                 )
-                Text(longDate(now, locale), style = TextStyle(fontFamily = Inter, fontSize = 26.sp, lineHeight = 32.sp), color = NovaColors.TextTertiary)
+                // Manrope 500 of the mockup is not bundled: the nearest weight, 600, is used.
+                Text(
+                    longDate(now, locale),
+                    style = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.Medium, fontSize = 21.sp),
+                    color = NightDate,
+                )
                 if (weather != null) {
-                    Spacer(Modifier.height(28.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.padding(top = 13.5.dp), verticalAlignment = Alignment.CenterVertically) {
                         Image(
                             painterResource(weatherIcon(weather.code, weather.isDay)),
                             null,
-                            Modifier.size(24.dp),
-                            colorFilter = ColorFilter.tint(NovaColors.TextTertiary),
+                            Modifier.size(22.5.dp),
+                            colorFilter = ColorFilter.tint(NightText),
                         )
-                        Spacer(Modifier.width(14.dp))
+                        Spacer(Modifier.width(9.dp))
                         val tomorrow = weather.daily.getOrNull(1)?.let { stringResource(R.string.ss_tomorrow_day, formatDegrees(it.maxC)) }
                         Text(
                             listOfNotNull(formatDegrees(weather.temperatureC), stringResource(weatherDescription(weather.code)), tomorrow).joinToString(" · "),
-                            style = TextStyle(fontFamily = Inter, fontSize = 22.sp, lineHeight = 28.sp),
-                            color = NovaColors.TextTertiary,
+                            style = TextStyle(fontFamily = Inter, fontSize = 16.5.sp),
+                            color = NightText,
                         )
                     }
                 }
@@ -326,9 +362,9 @@ private fun NightScreensaver(now: Long, weather: WeatherNow?) {
                 val skeleton = if (it - now < 24 * 60 * 60_000L) "Hm" else "EEEHm"
                 Text(
                     stringResource(R.string.ss_alarm, formatSkeleton(it, locale, skeleton)),
-                    Modifier.align(Alignment.BottomCenter).padding(bottom = 22.dp),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = NovaColors.TextTertiary,
+                    Modifier.align(Alignment.BottomCenter).padding(bottom = 27.dp),
+                    style = TextStyle(fontFamily = Inter, fontSize = 11.25.sp),
+                    color = NightText,
                 )
             }
         }
