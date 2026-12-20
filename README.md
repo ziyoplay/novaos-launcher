@@ -1,152 +1,80 @@
-## NovaOS · Этап 5
+# NovaOS
 
-Открывайте в Android Studio папку [tv](tv). Порядок запуска APK, привязки и проверки без сети описан в [инструкции для эмулятора](tv/EMULATOR.md). Для сервера и панели см. [проверку панели](server/CHECK.md). Сборка APK и установка на телевизор описаны в [инструкции по установке](tv/INSTALL.md). Включение Device Owner и проверка очистки после выезда (вход в YouTube, «Выезд», аккаунта нет) — в [проверке на телевизоре](docs/TV-CHECK.md).
+Гостиничная система для телевизоров: программа для Android TV и сервер с панелью для персонала.
 
-Сейчас требуется Android 9 или новее. В APK хранится только начальный адрес сервера. Номер, гость и настройки поступают с сервера. Прежнее описание локального мастера и вебхука ниже относится к версии до переноса.
+Гость видит на телевизоре своё имя, Wi‑Fi, каналы, меню рум-сервиса, услуги и сообщения. Ресепшн оформляет заезд и выезд в браузере. После выезда телевизор сам удаляет данные гостя.
 
-<details>
-<summary>Предыдущая версия и снимки экранов</summary>
+![Главный экран телевизора](docs/screenshots/stage-4/20-server-home-guest.png)
 
-<div align="center">
+![Панель персонала](docs/screenshots/panel/rooms.png)
 
-# 📺 NovaOS
+*Имена и гостиница на снимках вымышленные. Экран телевизора снят в эмуляторе.*
 
-**A hotel TV launcher for Android TV**
+## Состояние
 
-Live channels, room service, guest Wi-Fi and hotel info on one home screen, built for the TV remote.
+Сервер, панель и телевизор проверены на компьютере и в эмуляторе. **На настоящем телевизоре ещё не проверено**, в том числе главное: удаление аккаунта Google после выезда. До прохождения [проверки на телевизоре](docs/TV-CHECK.md) систему нельзя ставить в номера с гостями.
 
-![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white)
-![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-TV-4285F4?logo=jetpackcompose&logoColor=white)
-![Android](https://img.shields.io/badge/Android-7.0%2B-34A853?logo=android&logoColor=white)
-![Languages](https://img.shields.io/badge/UI-🇺🇿%20🇷🇺%20🇬🇧-lightgrey)
+## Документы
 
-<img src="docs/screenshots/home.png" alt="NovaOS home screen" width="860">
-
-</div>
-
-## ✨ Features
-
-| | |
+| Кому | Документ |
 |---|---|
-| 📡 **TV channels** | M3U/HLS playlists played with ExoPlayer: a live preview next to the list, full screen on OK, and an XMLTV programme guide (now / next) |
-| 🛎️ **Room service** | Menu with categories and a cart. Orders go as JSON to your webhook, or the guest is shown a summary to phone to reception |
-| 📶 **Guest Wi-Fi** | Network name, password and a QR code the guest scans with a phone camera to join |
-| 🌤️ **Weather & clock** | Current temperature from [Open-Meteo](https://open-meteo.com) (no API key needed) |
-| ✉️ **Messages & events** | Welcome messages with an unread badge, plus a "Today at the hotel" schedule |
-| 💆 **Spa & city guide** | Hotel services and nearby places |
-| ⏰ **Alarm, casting, apps** | Shortcuts to the TV's alarm clock, screen casting and every installed app |
-| 🌙 **Screensaver** | A clock, date and weather screen after idle time, and also a system screensaver (Dream) |
-| 🔐 **Setup wizard** | 5 steps on first launch: language, hotel and room, Wi-Fi, screensaver, staff PIN |
-| 🌍 **3 languages** | Uzbek, Russian and English, switchable from the home screen |
+| Ресепшн | [Памятка](docs/RECEPTION.md) · [Eslatma](docs/RECEPTION.uz.md) |
+| Администратор | [Руководство](docs/ADMIN.md) · [Qo‘llanma](docs/ADMIN.uz.md) |
+| Техник | [Сервер, сеть, копии, обновление, неисправности](docs/OPERATIONS.md) |
+| Техник | [Установка на телевизор и подпись APK](tv/INSTALL.md) |
+| Техник | [Проверка на настоящем телевизоре](docs/TV-CHECK.md) |
+| Разработчик | [Техническое задание](docs/TZ.md) |
+| Разработчик | [Проверка панели на демоданных](server/CHECK.md) · [Эмулятор](tv/EMULATOR.md) |
 
-## 📸 Screenshots
+## Что умеет
 
-<table>
-  <tr>
-    <td><img src="docs/screenshots/channels.png" alt="TV channels with live preview and programme guide"></td>
-    <td><img src="docs/screenshots/room-service.png" alt="Room service menu and cart"></td>
-  </tr>
-  <tr>
-    <td align="center">TV channels with live preview and programme guide</td>
-    <td align="center">Room service</td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/setup-wifi.png" alt="Setup wizard: guest Wi-Fi with live QR preview"></td>
-    <td><img src="docs/screenshots/screensaver.png" alt="Screensaver"></td>
-  </tr>
-  <tr>
-    <td align="center">Setup wizard: guest Wi-Fi</td>
-    <td align="center">Screensaver</td>
-  </tr>
-</table>
+- **Телевизор:** каналы из M3U с телепрограммой, рум-сервис с корзиной, спа, город, будильник, сообщения, трансляция с телефона, приложения, погода, заставка. Можно выбрать восемь языков. Переведены русский, узбекский и английский, остальные показывают английский текст.
+- **Панель:** номера и статусы, заезд и выезд, сообщения, заказы, меню, данные гостиницы, сотрудники, привязка телевизоров. На русском и узбекском.
+- **Связь:** телевизор опрашивает сервер каждые 30 секунд. Без связи он показывает последние данные.
+- **Очистка:** на телевизоре с Device Owner выезд удаляет аккаунты и данные приложений. Результат виден в панели.
+- **Заказы:** приходят в группу Telegram. При сбое отправка повторяется.
 
-## 🚀 Getting started
+## Структура
 
-You need Android Studio (or JDK 17+ and the Android SDK).
+| Папка | Что внутри |
+|---|---|
+| [tv/](tv) | Программа для телевизора: Kotlin, Compose for TV, Media3. Android 9 и новее |
+| [server/](server) | Сервер и панель: Node.js 24, TypeScript, Fastify, встроенный SQLite |
+| [docs/](docs) | Документы и снимки экранов |
+| [mockups/](mockups) | Макеты экранов |
+| [licenses/](licenses) | Лицензии шрифтов Inter и Manrope |
 
-```bash
-git clone https://github.com/ziyoplay/novaos-launcher.git
-cd novaos-launcher
-./gradlew assembleDebug
+## Запуск
+
+Команды для PowerShell из корня проекта.
+
+**Панель на демоданных.** Нужен Node.js 24.14 или новее.
+
+```powershell
+.\server\start.cmd
 ```
 
-The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+Откроется `http://localhost:3000`. Логины и проверка по шагам: [server/CHECK.md](server/CHECK.md). Для гостиницы сначала создайте настройки: [установка сервера](docs/OPERATIONS.md#установка-сервера).
 
-### Install on a TV
+**Программа для телевизора.** Нужны JDK 17 или новее и Android SDK. Проще всего открыть папку `tv` в Android Studio.
 
-1. On the TV, turn on **Developer options** (tap *Build number* 7 times under *Settings → About*), then turn on **USB / network debugging**.
-2. Connect and install:
-   ```bash
-   adb connect <TV-IP>:5555
-   adb install -r app/build/outputs/apk/debug/app-debug.apk
-   ```
-3. Press **Home** on the remote and choose **NovaOS** as the default launcher.
-
-On Android 17+ the TV channels screen asks for local network access. This lets the app reach IPTV streams on the hotel LAN.
-
-## ⚙️ Configuration
-
-The hotel's content comes from [`app/src/main/assets/hotel_config.json`](app/src/main/assets/hotel_config.json):
-
-```jsonc
-{
-  "hotelName": "Hotel Name",
-  "roomNumber": "000",
-  "guestName": "Guest Name",
-  "checkoutTime": "12:00",
-  "receptionPhone": "+000 00 000-00-00",
-  "wifi": { "ssid": "Hotel_WiFi", "password": "change-me", "security": "WPA" },
-  "weather": { "city": "Tashkent", "latitude": 41.2995, "longitude": 69.2401 },
-  "playlistUrl": "https://example.com/playlist.m3u",
-  "epgUrl": null,        // null → uses the playlist's url-tvg
-  "webhookUrl": null,    // null → order summary is shown on screen
-  "messages": [ ... ], "today": [ ... ],
-  "roomService": { "currency": "сум", "categories": [ ... ] },
-  "spa": [ ... ], "city": [ ... ]
-}
+```powershell
+.\tv\gradlew.bat -p .\tv :app:assembleDebug
 ```
 
-The setup wizard values (hotel, room, guest, check-out, reception, Wi-Fi) take priority over the JSON. This way one APK can serve every room. To open the wizard again, go to **Settings → Initial setup**; it asks for the staff PIN.
+Файл появится в `tv/app/build/outputs/apk/debug/app-debug.apk`. Дальше: [эмулятор](tv/EMULATOR.md) или [телевизор](tv/INSTALL.md).
 
-<details>
-<summary><b>Room service webhook format</b></summary>
+## Тесты
 
-When `webhookUrl` is set, every order is sent as a `POST` with `Content-Type: application/json`:
-
-```json
-{
-  "room": "305",
-  "guest": "Anna",
-  "items": [{ "id": "b1", "name": "Омлет с зеленью", "quantity": 2, "price": 45000 }],
-  "total": 90000,
-  "currency": "сум",
-  "createdAt": "2026-12-08T09:47:00Z"
-}
+```powershell
+npm.cmd --prefix .\server ci --ignore-scripts
+npm.cmd --prefix .\server run build
+npm.cmd --prefix .\server test
+.\tv\gradlew.bat -p .\tv :app:testDebugUnitTest
 ```
 
-Any `2xx` response counts as success. If the request fails, the guest is asked to phone reception.
-</details>
+Первая строка нужна один раз. Тесты сервера работают на временных базах и рабочую не трогают.
 
-## 🔒 Security
+## Секреты
 
-- The staff PIN is never stored. Only a salted SHA-256 hash is kept.
-- After 5 wrong PIN attempts, input is locked for 30 seconds.
-- App backup is turned off (`allowBackup="false"`).
-
-## 🧪 Tests
-
-```bash
-./gradlew test
-```
-
-Unit tests cover the config parser, M3U and XMLTV parsing, Wi-Fi QR strings, weather, the setup/PIN logic and the order JSON.
-
-## 🧱 Tech stack
-
-Kotlin · Jetpack Compose for TV (`tv-material`) · Media3 ExoPlayer (HLS) · ZXing · AppCompat per-app languages · min SDK 24, target SDK 37
-
-## 📄 Fonts
-
-[Inter](licenses/Inter-OFL.txt) and [Manrope](licenses/Manrope-OFL.txt) are used under the SIL Open Font License.
-
-</details>
+Пароли, токен Telegram и база лежат в `server/.env` и `server/data`, ключ подписи APK хранится вне проекта. В git они не попадают.
