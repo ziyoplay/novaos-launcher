@@ -82,6 +82,7 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= 37 && !lanAllowed && savedInstanceState == null) {
             requestLan.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
         }
+        runCatching { lockHome(this) }
         val session = HotelSession(this)
         session.restoreAlarm()
         // Not after a recreation (language change): that would ring the same alarm again.
@@ -176,7 +177,12 @@ private fun ConnectedLauncher(
     BackHandler { }
     LaunchedEffect(epoch, allowed) {
         loading = true
-        var current = withContext(Dispatchers.IO) { session.cached() }
+        var current = withContext(Dispatchers.IO) {
+            // Before the stored data is shown: it may belong to the guest the cut-short cleanup was for.
+            // A failure leaves it pending, and the next server answer starts it over.
+            runCatching { session.resumeCleanup() }
+            session.cached()
+        }
         if (!session.linked || !allowed) {
             config = current
             loading = false

@@ -15,14 +15,28 @@ import java.text.Collator
 
 data class InstalledApp(val label: String, val packageName: String, val icon: ImageBitmap?)
 
-/** Launchable apps except NovaOS itself, sorted by label for the context's locale. Slow: call off the main thread. */
-fun loadInstalledApps(context: Context): List<InstalledApp> {
+private fun launchers(context: Context): List<ResolveInfo> {
     val pm = context.packageManager
-    val collator = Collator.getInstance(context.resources.configuration.locales[0])
     return listOf(Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER)
         .flatMap { pm.queryLaunchers(it) }
         .distinctBy { it.activityInfo.packageName } // first wins, so the leanback entry
         .filter { it.activityInfo.packageName != context.packageName }
+}
+
+/** Package -> label of the apps on "All apps", hidden ones included: what a cleanup clears. */
+internal fun launchableApps(context: Context): Map<String, String> =
+    launchers(context).associate { it.activityInfo.packageName to it.loadLabel(context.packageManager).toString() }
+
+/**
+ * Launchable apps except NovaOS itself and apps a cleanup could not clear (they may hold the last guest's data),
+ * sorted by label for the context's locale. Slow: call off the main thread.
+ */
+fun loadInstalledApps(context: Context): List<InstalledApp> {
+    val pm = context.packageManager
+    val collator = Collator.getInstance(context.resources.configuration.locales[0])
+    val hidden = PrefsCleanupStore(context).load().failed.keys
+    return launchers(context)
+        .filter { it.activityInfo.packageName !in hidden }
         .map {
             InstalledApp(
                 label = it.loadLabel(pm).toString(),

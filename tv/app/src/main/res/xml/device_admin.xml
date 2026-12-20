@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Device Owner needs no legacy device-admin policies: clearing app data and accounts are owner calls. -->
+<device-admin>
+    <uses-policies />
+</device-admin>

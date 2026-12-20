@@ -1,6 +1,5 @@
 package com.novaos.launcher
 
-import android.app.admin.DevicePolicyManager
 import android.content.Context
 import android.os.Build
 import android.util.AtomicFile
@@ -29,17 +28,32 @@ internal class HotelSession(context: Context) {
         }.getOrNull()
     }
 
+    private val cleaner = Cleaner(PrefsCleanupStore(app), AndroidCleanupDevice(app, ::resetGuest))
+
+    /** Finishes a cleanup the TV was switched off in the middle of. Slow: off the main thread. */
+    fun resumeCleanup() = cleaner.resume()
+
+    private fun resetGuest() = synchronized(lock) {
+        val snapshot = prefs.getString("snapshot", null)?.let { runCatching { withoutGuest(it) }.getOrNull() }
+        check(prefs.edit().putString("snapshot", snapshot).remove("basket").remove("alarm").remove("languageFor").commit())
+        WakeAlarm.schedule(app, null)
+    }
+
+    private fun report(stay: String?, read: Long): JSONObject {
+        val report = JSONObject().put("androidSdk", Build.VERSION.SDK_INT)
+            .put("androidVersion", Build.VERSION.RELEASE).put("model", "${Build.MANUFACTURER} ${Build.MODEL}".take(100))
+            .put("deviceOwner", deviceOwner(app))
+        if (stay != null) {
+            report.put("stayId", stay).put("readThrough", read).put("alarmTime", alarm(stay).orEmpty())
+            cleaner.report(stay)?.let { report.put("cleanup", it) }
+        }
+        return report
+    }
+
     fun sync(previous: HotelConfig?): HotelConfig? {
         val key = token
         val api = ServerApi(server)
-        val owner = app.getSystemService(DevicePolicyManager::class.java)?.isDeviceOwnerApp(app.packageName) == true
-        val report = JSONObject().put("androidSdk", Build.VERSION.SDK_INT)
-            .put("androidVersion", Build.VERSION.RELEASE).put("model", "${Build.MANUFACTURER} ${Build.MODEL}".take(100))
-            .put("deviceOwner", owner)
-        if (previous != null) {
-            report.put("stayId", previous.stayId).put("readThrough", prefs.getLong("read", previous.readThrough))
-                .put("alarmTime", alarm(previous.stayId).orEmpty())
-        }
+        val report = report(previous?.stayId, previous?.let { prefs.getLong("read", it.readThrough) } ?: 0)
         val json = try {
             api.sync(key, report)
         } catch (e: ServerError) {
@@ -51,8 +65,13 @@ internal class HotelSession(context: Context) {
             }
             return null
         }
+        // Only an answer the server gave and parseSnapshot accepted may wipe anything:
+        // an error status, an empty or broken body and no network all throw before this line.
         val next = parseSnapshot(json)
-        synchronized(lock) {
+        if (prefs.getString("token", null) != key) return null
+        // Before the snapshot is stored, so the new guest's data is shown only on a cleaned TV.
+        val cleaned = cleaner.onSnapshot(next)
+        val result = synchronized(lock) {
             if (prefs.getString("token", null) != key) return null
             val changed = prefs.getString("stay", null) != next.stayId
             val seen = if (changed) next.readThrough else maxOf(next.readThrough, prefs.getLong("read", 0))
@@ -61,8 +80,11 @@ internal class HotelSession(context: Context) {
             if (changed) edit.remove("basket").remove("alarm")
             check(edit.commit())
             if (changed) WakeAlarm.schedule(app, null)
-            return next.copy(readThrough = seen)
+            next.copy(readThrough = seen)
         }
+        // The panel shows the result now rather than on the next poll.
+        if (cleaned || previous?.stayId != next.stayId) runCatching { api.sync(key, report(next.stayId, result.readThrough)) }
+        return result
     }
 
     fun read(stay: String, id: Long) = synchronized(lock) {

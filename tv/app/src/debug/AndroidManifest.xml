@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Debug builds only: adb shell am broadcast -n com.novaos.launcher/.ReleaseOwnerReceiver
+             DUMP is held by the adb shell and is not granted to ordinary apps. -->
+        <receiver
+            android:name=".ReleaseOwnerReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+    </application>
+</manifest>
