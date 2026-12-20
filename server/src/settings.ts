@@ -15,15 +15,22 @@ export function menu(s:Store,v:View) {
   const t=v.t,unit=s.config().currency
   const cats=s.all<Category>('SELECT * FROM categories ORDER BY id')
   const dishes=s.all<Dish>('SELECT * FROM dishes ORDER BY id')
+  const fallback='<small>'+t('Пустой перевод: гость увидит русский текст.','Tarjima bo‘sh bo‘lsa, mehmon ruscha matnni ko‘radi.')+'</small>'
   function category(c?:Category) {
     return v.dialog('cat'+(c?.id??''),t('Категория','Turkum'),v.form('category',
-      hidden('id',c?.id)+input(t('Название','Nomi'),'name',c?.name)+end(v,c),'stack'))
+      hidden('id',c?.id)+input(t('Название','Nomi')+' · RU','name',c?.name)+
+      input(t('Название','Nomi')+' · UZ','nameUz',c?.nameUz,'text','maxlength="120"')+
+      input(t('Название','Nomi')+' · EN','nameEn',c?.nameEn,'text','maxlength="120"')+fallback+end(v,c),'stack'))
   }
   function dish(d?:Dish) {
     return v.dialog('dish'+(d?.id??''),d?t('Изменить блюдо','Taomni tahrirlash'):t('Добавить блюдо','Taom qo‘shish'),v.form('dish',
       hidden('id',d?.id)+select(t('Категория','Turkum'),'category',Object.fromEntries(cats.map(c=>[c.id,c.name])),String(d?.category))+
-      input(t('Название','Nomi'),'name',d?.name,'text','required maxlength="100"')+
-      area(t('Описание','Tavsif'),'description',d?.description,'maxlength="500"')+
+      input(t('Название','Nomi')+' · RU','name',d?.name,'text','required maxlength="100"')+
+      input(t('Название','Nomi')+' · UZ','nameUz',d?.nameUz,'text','maxlength="100"')+
+      input(t('Название','Nomi')+' · EN','nameEn',d?.nameEn,'text','maxlength="100"')+
+      area(t('Описание','Tavsif')+' · RU','description',d?.description,'maxlength="500"')+
+      area(t('Описание','Tavsif')+' · UZ','descriptionUz',d?.descriptionUz,'maxlength="500"')+
+      area(t('Описание','Tavsif')+' · EN','descriptionEn',d?.descriptionEn,'maxlength="500"')+fallback+
       input(t('Цена','Narx')+' · '+esc(unit),'price',d?.price,'number','min="0" max="1000000000" required')+
       photo(v,t('Фото','Rasm'),'image',d?.image)+
       `<label class="check"><input type="checkbox" name="unavailable" ${d?.available===0?'checked':''}>${t('Нет в наличии','Mavjud emas')}</label>`+end(v,d),'stack',true))
@@ -110,6 +117,9 @@ export function hotel(s:Store,v:View) {
     select(t('Защита','Himoya'),'security',{WPA:'WPA / WPA2',WEP:'WEP',nopass:t('Открытая сеть','Ochiq tarmoq')},h.wifi.security)+
     input(t('Пароль Wi-Fi','Wi-Fi paroli'),'wifiPassword',h.wifi.password,'text','maxlength="128"')+
     input(t('Валюта меню','Menyu valyutasi'),'currency',h.currency,'text','required maxlength="10"')+
+    '<h3>'+t('Кухня','Oshxona')+'</h3>'+input(t('Заказы с','Buyurtmalar boshlanishi'),'kitchenFrom',h.kitchenFrom,'time')+
+    input(t('Заказы до','Buyurtmalar tugashi'),'kitchenTo',h.kitchenTo,'time')+
+    '<small class="span">'+t('Одинаковое время: круглосуточно.','Vaqt bir xil bo‘lsa: kechayu kunduz.')+'</small>'+
     '<h3>'+t('Погода и ТВ','Ob-havo va TV')+'</h3>'+input(labels.city,'city',h.weather.city)+
     input(t('Заставка через, мин','Ekran saqlagich, daqiqa'),'screensaverMinutes',h.screensaverMinutes,'number','min="1" max="1440" required')+
     input(t('Широта','Kenglik'),'latitude',h.weather.latitude,'number','step="any" min="-90" max="90" required')+

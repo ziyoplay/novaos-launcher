@@ -28,6 +28,21 @@ CREATE TABLE IF NOT EXISTS orders (id INTEGER PRIMARY KEY AUTOINCREMENT, room TE
   delivery TEXT DEFAULT 'pending', attempts INTEGER DEFAULT 0, nextTry INTEGER DEFAULT 0, UNIQUE(room,stayId,clientId));
 CREATE INDEX IF NOT EXISTS queue ON orders(delivery,nextTry);
 `
+// Orders the kitchen received before statuses existed are long served, so they must not ask for an answer now.
+const orderStatuses = `
+ALTER TABLE categories ADD COLUMN nameUz TEXT NOT NULL DEFAULT '';
+ALTER TABLE categories ADD COLUMN nameEn TEXT NOT NULL DEFAULT '';
+ALTER TABLE dishes ADD COLUMN nameUz TEXT NOT NULL DEFAULT '';
+ALTER TABLE dishes ADD COLUMN nameEn TEXT NOT NULL DEFAULT '';
+ALTER TABLE dishes ADD COLUMN descriptionUz TEXT NOT NULL DEFAULT '';
+ALTER TABLE dishes ADD COLUMN descriptionEn TEXT NOT NULL DEFAULT '';
+ALTER TABLE orders ADD COLUMN status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new','cooking','done','rejected'));
+ALTER TABLE orders ADD COLUMN due INTEGER;
+ALTER TABLE orders ADD COLUMN changed INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE orders ADD COLUMN message INTEGER;
+ALTER TABLE orders ADD COLUMN shown TEXT NOT NULL DEFAULT 'new';
+UPDATE orders SET status='done' WHERE delivery<>'pending';
+`
 
 export class Store {
   db: DatabaseSync
@@ -47,6 +62,8 @@ export class Store {
         if (opts.demo) demoDates(this)
       })
     }
+    if (!this.one("SELECT 1 FROM pragma_table_info('orders') WHERE name='status'"))
+      this.transaction(()=>this.db.exec(orderStatuses))
   }
   one<T>(sql: string, ...params: SQLInputValue[]) {
     return this.db.prepare(sql).get(...params) as T | undefined
@@ -69,7 +86,8 @@ export class Store {
     }
   }
   config(): Hotel {
-    return JSON.parse(this.one<{config:string}>('SELECT config FROM hotel')!.config)
+    // A hotel saved before kitchen hours existed keeps taking orders round the clock.
+    return {kitchenFrom:'00:00',kitchenTo:'00:00',...JSON.parse(this.one<{config:string}>('SELECT config FROM hotel')!.config)}
   }
   save(config: Hotel) {
     this.run('INSERT OR REPLACE INTO hotel VALUES (1,?)', JSON.stringify(config))
@@ -105,7 +123,7 @@ export class Store {
         hotelName:opts.demo?'Atlas Grand Hotel':'NovaOS', logo:'', background:'', receptionPhone:'100',
         wifi:{ssid:opts.demo?'Atlas Guest':'',password:'',security:'nopass'},
         weather:{city:'Tashkent',latitude:41.2995,longitude:69.2401}, playlistUrl:'', epgUrl:'', currency:'сум',
-        screensaverMinutes:5, nightFrom:'23:00', nightTo:'07:00', keepAccounts:[], today:[], spa:[], city:[]
+        screensaverMinutes:5, nightFrom:'23:00', nightTo:'07:00', kitchenFrom:'00:00', kitchenTo:'00:00', keepAccounts:[], today:[], spa:[], city:[]
       }
       if (opts.demo) seed(this,hotel)
       this.save(hotel)
@@ -136,13 +154,18 @@ function seed(s: Store, h: Hotel) {
       room,'Android TV',31,'12',Number(status!=='unavailable'),s.now()-(room==='201'?3600000:0),
       status,status==='failed'?'["Netflix"]':'[]',alarm)
   }
-  for (const name of ['Завтраки','Основные блюда','Напитки']) s.run('INSERT INTO categories(name) VALUES(?)',name)
+  for (const row of [['Завтраки','Nonushtalar','Breakfast'],['Основные блюда','Asosiy taomlar','Main courses'],['Напитки','Ichimliklar','Drinks']])
+    s.run('INSERT INTO categories(name,nameUz,nameEn) VALUES(?,?,?)',...row)
   for (const row of [
-    [1,'Омлет с зеленью','Три яйца, сливки, тост',45000,1],[1,'Сырники','Сметана, ягодный соус',52000,1],
-    [2,'Плов','Баранина, рис девзира, морковь',85000,1],[2,'Лосось на гриле','Овощи, лимонный соус',160000,0],
-    [3,'Зелёный чай','Чайник 600 мл',18000,1],[3,'Капучино','250 мл',28000,1]
-  ]) s.run('INSERT INTO dishes(category,name,description,price,available) VALUES(?,?,?,?,?)',...row)
-  s.run(`INSERT INTO orders(room,stayId,clientId,lines,total,currency,created,delivery)
-    SELECT number,stayId,?,?,?,?,?,'console' FROM rooms WHERE number='101'`, randomUUID(),
+    [1,'Омлет с зеленью','Ko‘katli omlet','Omelette with herbs','Три яйца, сливки, тост','Uchta tuxum, qaymoq, tost','Three eggs, cream, toast',45000,1],
+    [1,'Сырники','Sirniki','Cottage cheese pancakes','Сметана, ягодный соус','Smetana, mevali sous','Sour cream, berry sauce',52000,1],
+    [2,'Плов','Osh','Plov','Баранина, рис девзира, морковь','Qo‘y go‘shti, devzira guruchi, sabzi','Lamb, devzira rice, carrots',85000,1],
+    [2,'Лосось на гриле','Grilda losos','Grilled salmon','Овощи, лимонный соус','Sabzavotlar, limonli sous','Vegetables, lemon sauce',160000,0],
+    [3,'Зелёный чай','Ko‘k choy','Green tea','Чайник 600 мл','Choynak 600 ml','600 ml pot',18000,1],
+    [3,'Капучино','','','250 мл','','',28000,1]
+  ]) s.run(`INSERT INTO dishes(category,name,nameUz,nameEn,description,descriptionUz,descriptionEn,price,available)
+    VALUES(?,?,?,?,?,?,?,?,?)`,...row)
+  s.run(`INSERT INTO orders(room,stayId,clientId,lines,total,currency,created,delivery,status)
+    SELECT number,stayId,?,?,?,?,?,'console','done' FROM rooms WHERE number='101'`, randomUUID(),
     JSON.stringify([{id:2,name:'Сырники',price:52000,quantity:2}]),104000,h.currency,s.now())
 }

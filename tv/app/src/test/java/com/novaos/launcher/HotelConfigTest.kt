@@ -105,4 +105,36 @@ class HotelConfigTest {
     fun `missing required field fails loudly`() {
         parseHotelConfig(minimal.replace("\"hotelName\": \"H\",", ""))
     }
+
+    @Test
+    fun `orders and kitchen hours are read, and an older server means no orders and an open kitchen`() {
+        val old = parseHotelConfig(minimal)
+        assertTrue(old.orders.isEmpty())
+        assertTrue(old.kitchenOpen)
+        assertEquals(old.kitchenFrom, old.kitchenTo)
+        val config = parseHotelConfig(minimal.replace(
+            "\"wifi\"",
+            """"kitchenOpen": false, "kitchenFrom": "07:00", "kitchenTo": "23:00",
+               "orders": [{"id": 8, "status": "cooking", "due": 1700000000000}, {"id": 7, "status": "new", "due": null}], "wifi"""",
+        ))
+        assertEquals(listOf(GuestOrder(8, "cooking", 1700000000000), GuestOrder(7, "new", 0)), config.orders)
+        assertEquals(false, config.kitchenOpen)
+        assertEquals("07:00", config.kitchenFrom)
+        assertEquals("23:00", config.kitchenTo)
+    }
+
+    @Test
+    fun `menu follows the language, an empty translation falls back to Russian`() {
+        val menu = parseHotelConfig(minimal.replace(
+            "\"wifi\"",
+            """"roomService": {"categories": [{"name": "Завтраки", "nameUz": "Nonushta", "nameEn": "", "items": [
+                {"id": "1", "name": "Омлет", "nameUz": "", "nameEn": "Omelette", "description": "Три яйца",
+                 "descriptionUz": "Uchta tuxum", "descriptionEn": "", "price": 1}]}]}, "wifi"""",
+        )).roomService
+        fun texts(language: String) = menu.inLanguage(language).categories.single().let { listOf(it.name, it.items[0].name, it.items[0].description) }
+        assertEquals(listOf("Завтраки", "Омлет", "Три яйца"), texts("ru"))
+        assertEquals(listOf("Nonushta", "Омлет", "Uchta tuxum"), texts("uz"))
+        assertEquals(listOf("Завтраки", "Omelette", "Три яйца"), texts("en"))
+        assertEquals(texts("en"), texts("de"))
+    }
 }

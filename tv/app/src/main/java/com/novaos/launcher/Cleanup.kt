@@ -142,7 +142,7 @@ internal class Cleaner(private val store: CleanupStore, private val device: Clea
 
 /** The stored snapshot as for a free room: a TV that restarts without the server must not greet the previous guest. */
 internal fun withoutGuest(snapshot: String): String = JSONObject(snapshot).put("guestName", "").put("language", "ru")
-    .put("checkoutTime", "").put("checkoutDate", "").put("messages", JSONArray()).toString()
+    .put("checkoutTime", "").put("checkoutDate", "").put("messages", JSONArray()).put("orders", JSONArray()).toString()
 
 /** Kept apart from the session, which a new pairing wipes: a re-paired TV must still know what it cleaned. */
 internal class PrefsCleanupStore(context: Context) : CleanupStore {

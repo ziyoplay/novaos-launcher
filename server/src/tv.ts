@@ -1,6 +1,6 @@
 import { randomInt } from 'node:crypto'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
-import { check, digest, fields, num, str, time, token, type Device, type Room, type Category,
+import { check, digest, fields, kitchenOpen, num, str, time, token, type Device, type Room, type Category,
   type Dish, type Fields, type Line, type Order } from './core.ts'
 import type { Store } from './db.ts'
 
@@ -56,8 +56,13 @@ export function tvRoutes(app: FastifyInstance, s: Store) {
     const dishes = s.all<Dish>('SELECT * FROM dishes ORDER BY id')
     const messages = s.all<{id:number,text:string,created:number}>(
       'SELECT id,text,created FROM messages WHERE room=? AND stayId=? ORDER BY id DESC',room.number,room.stayId)
+    // An order leaves the screen by itself: half an hour after it is closed, or an hour past its time if nobody closed it.
+    const orders = s.all(`SELECT id,status,due FROM orders WHERE room=? AND stayId=?
+      AND (status='new' OR (status='cooking' AND due>?) OR (status IN ('done','rejected') AND changed>?)) ORDER BY id DESC LIMIT 3`,
+      room.number,room.stayId,s.now()-3600000,s.now()-1800000)
     return {
       ...hotel, roomNumber:room.number, stayId:room.stayId, guestName:room.guest, language:room.language,
+      kitchenOpen:kitchenOpen(hotel,s.now()), orders,
       checkoutTime:room.checkout, checkoutDate:room.checkoutDate, messages, readThrough:tv.readThrough, serverTime:s.now(),
       roomService:{currency:hotel.currency,categories:categories.map(c=>({...c,
         items:dishes.filter(d=>d.category===c.id).map(d=>({...d,id:String(d.id),available:Boolean(d.available)}))}))}
@@ -73,6 +78,8 @@ export function tvRoutes(app: FastifyInstance, s: Store) {
       check(room.stayId === b.stayId,409)
       const old = s.one<Order>('SELECT * FROM orders WHERE room=? AND stayId=? AND clientId=?',tv.room,room.stayId,clientId)
       if (old) return {id:clientId,order:old.id,total:old.total,currency:old.currency}
+      const hotel = s.config()
+      check(kitchenOpen(hotel,s.now()),409,'Кухня закрыта','Oshxona yopiq')
       check(Array.isArray(b.items) && b.items.length > 0 && b.items.length <= 25)
       const lines: Line[] = []
       for (const row of b.items) {
@@ -84,9 +91,9 @@ export function tvRoutes(app: FastifyInstance, s: Store) {
         lines.push({id,name:dish.name,quantity:num(row,'quantity',99),price:dish.price})
       }
       const total = lines.reduce((sum,l)=>sum+l.quantity*l.price,0)
-      const currency = s.config().currency
-      const order = s.run(`INSERT INTO orders(room,stayId,clientId,lines,total,currency,created)
-        VALUES(?,?,?,?,?,?,?)`,room.number,room.stayId,clientId,JSON.stringify(lines),total,currency,s.now())
+      const currency = hotel.currency
+      const order = s.run(`INSERT INTO orders(room,stayId,clientId,lines,total,currency,created,changed)
+        VALUES(?,?,?,?,?,?,?,?)`,room.number,room.stayId,clientId,JSON.stringify(lines),total,currency,s.now(),s.now())
       s.run('UPDATE devices SET lastSeen=? WHERE id=?',s.now(),tv.id)
       return {id:clientId,order:Number(order.lastInsertRowid),total,currency}
     })

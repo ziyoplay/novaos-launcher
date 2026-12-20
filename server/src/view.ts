@@ -1,4 +1,4 @@
-import type {User} from './core.ts'
+import type {Order,User} from './core.ts'
 
 export const esc = (value: unknown) => String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;')
   .replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
@@ -41,6 +41,13 @@ export function select(label:string,name:string,items:Record<string,string>,curr
 export const open = (id:string,text:string,cls='')=>`<button type="button" class="${cls}" data-open="${id}">${text}</button>`
 export const money = (n:number,unit:string)=>n.toLocaleString('ru-RU')+' '+esc(unit)
 export const locale = (uz:boolean)=>(ru:string,other:string)=>uz?other:ru
+export function orderStatus(t:ReturnType<typeof locale>,o:Order) {
+  if (o.status==='new') return t('ждёт ответа кухни','oshxona javobi kutilmoqda')
+  if (o.status==='rejected') return t('отклонён','rad etildi')
+  if (o.status==='done') return t('доставлен','yetkazildi')
+  const time=new Date(o.due!).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})
+  return t('готовим, примерно к '+time,'tayyorlanmoqda, taxminan '+time+' gacha')
+}
 
 export function doc(uz:boolean,title:string,body:string) {
   return `<!doctype html><html lang="${uz?'uz':'ru'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -81,7 +88,7 @@ export class View {
     const notices:Record<string,string> = {save:t('Сохранено','Saqlandi'),message:t('Сообщение сохранено для ТВ','Xabar TV uchun saqlandi'),
       checkout:t('Выезд оформлен','Chiqish qayd etildi'),checkin:t('Заезд оформлен','Kirish qayd etildi'),
       edit:t('Данные гостя обновлены','Mehmon ma’lumotlari yangilandi'),pair:t('Код принят. Ожидаем подключения ТВ','Kod qabul qilindi. TV ulanishi kutilmoqda'),
-      unlink:t('Телевизор отвязан','TV uzildi')}
+      unlink:t('Телевизор отвязан','TV uzildi'),order:t('Статус заказа изменён','Buyurtma holati o‘zgardi')}
     return doc(this.uz,tabs.find(row=>row[0]===path)![1],`
       <header class="bar"><div class="wrap">${brand}
       <nav>${tabs.slice(0,admin?3:1).map(([url,name,svg])=>`<a ${url===path?'aria-current="page"':''} href="${url}">${svg}${name}</a>`).join('')}</nav>

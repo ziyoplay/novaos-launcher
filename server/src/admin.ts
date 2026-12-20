@@ -64,6 +64,8 @@ export function adminRoutes(app:FastifyInstance,s:Store) {
     h.screensaverMinutes = num(b,'screensaverMinutes',1440)
     h.nightFrom = time(b,'nightFrom')
     h.nightTo = time(b,'nightTo')
+    h.kitchenFrom = time(b,'kitchenFrom')
+    h.kitchenTo = time(b,'kitchenTo')
     h.keepAccounts = str(b,'keepAccounts',4000,true).split(/[\n,]/).map(x=>x.trim()).filter(Boolean)
     h.logo = image(s,b,'logo',h.logo)
     h.background = image(s,b,'background',h.background)
@@ -102,12 +104,13 @@ export function adminRoutes(app:FastifyInstance,s:Store) {
   })
   app.post('/category',async (r,p)=>{
     const b = fields(r)
-    if (!b.id) s.run('INSERT INTO categories(name) VALUES(?)',str(b,'name'))
+    const names = () => [str(b,'name'),str(b,'nameUz',120,true),str(b,'nameEn',120,true)]
+    if (!b.id) s.run('INSERT INTO categories(name,nameUz,nameEn) VALUES(?,?,?)',...names())
     else if (b.remove) {
       check(!s.one('SELECT 1 FROM dishes WHERE category=?',num(b,'id')),409,
         'Сначала перенесите или удалите блюда','Avval taomlarni ko‘chiring yoki o‘chiring')
       s.run('DELETE FROM categories WHERE id=?',num(b,'id'))
-    } else check(s.run('UPDATE categories SET name=? WHERE id=?',str(b,'name'),num(b,'id')).changes,404)
+    } else check(s.run('UPDATE categories SET name=?,nameUz=?,nameEn=? WHERE id=?',...names(),num(b,'id')).changes,404)
     return p.redirect('/menu?ok=save',303)
   })
   app.post('/dish',async (r,p)=>{
@@ -119,10 +122,13 @@ export function adminRoutes(app:FastifyInstance,s:Store) {
     else {
       const cat = num(b,'category')
       check(s.one('SELECT 1 FROM categories WHERE id=?',cat))
-      const values = [cat,str(b,'name',100),str(b,'description',500,true),num(b,'price',1000000000,0),b.unavailable?0:1,
+      const values = [cat,str(b,'name',100),str(b,'nameUz',100,true),str(b,'nameEn',100,true),
+        str(b,'description',500,true),str(b,'descriptionUz',500,true),str(b,'descriptionEn',500,true),num(b,'price',1000000000,0),b.unavailable?0:1,
         image(s,b,'image',old?.image)]
-      if (old) s.run('UPDATE dishes SET category=?,name=?,description=?,price=?,available=?,image=? WHERE id=?',...values,old.id)
-      else s.run('INSERT INTO dishes(category,name,description,price,available,image) VALUES(?,?,?,?,?,?)',...values)
+      if (old) s.run(`UPDATE dishes SET category=?,name=?,nameUz=?,nameEn=?,description=?,descriptionUz=?,descriptionEn=?,
+        price=?,available=?,image=? WHERE id=?`,...values,old.id)
+      else s.run(`INSERT INTO dishes(category,name,nameUz,nameEn,description,descriptionUz,descriptionEn,price,available,image)
+        VALUES(?,?,?,?,?,?,?,?,?,?)`,...values)
     }
     return p.redirect('/menu?ok=save',303)
   })

@@ -67,6 +67,12 @@ export function hotelDay(now:number,offset=0) {
   return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 }
 
+// Hotel time. The hours may cross midnight; equal times mean round the clock.
+export function kitchenOpen(h:Hotel,at:number) {
+  const d=new Date(at), now=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')
+  return h.kitchenFrom<h.kitchenTo ? now>=h.kitchenFrom && now<h.kitchenTo : now>=h.kitchenFrom || now<h.kitchenTo
+}
+
 export function departureDay(b:Fields) {
   const date=str(b,'checkoutDate',10)
   const parsed=new Date(date+'T00:00:00Z')
@@ -77,18 +83,23 @@ export function departureDay(b:Fields) {
 export type Device = { id: number, room: string, model: string, sdk: number|null, android: string,
   owner: number|null, lastSeen: number, status: 'pending'|'clean'|'failed'|'unavailable', failed: string,
   account: string, alarm: string, readThrough: number, demo: number }
-export type Category = {id: number, name: string}
-export type Dish = {id: number, category: number, name: string, description: string, price: number, available: number, image: string}
+// name and description are Russian. Where a translation is empty the TV shows the Russian text.
+export type Category = {id: number, name: string, nameUz: string, nameEn: string}
+export type Dish = {id: number, category: number, name: string, nameUz: string, nameEn: string,
+  description: string, descriptionUz: string, descriptionEn: string, price: number, available: number, image: string}
 export type Entry = {id: string, title: string, time?: string, place?: string, price?: number, hours?: string,
   image?: string, description?: string, distance?: string, mapUrl?: string}
 export type Hotel = {
   hotelName: string, logo: string, background: string, receptionPhone: string, wifi: {ssid:string,password:string,security:string},
   weather: {city:string,latitude:number,longitude:number}, playlistUrl: string, epgUrl: string, currency: string,
-  screensaverMinutes: number, nightFrom: string, nightTo: string, keepAccounts: string[],
+  screensaverMinutes: number, nightFrom: string, nightTo: string, kitchenFrom: string, kitchenTo: string, keepAccounts: string[],
   spa: Entry[], city: Entry[], today: Entry[]
 }
 export type Order = { id: number, room: string, stayId: string, clientId: string, lines: string, total: number,
-  currency: string, created: number, attempts: number, delivery: 'pending'|'sent'|'console' }
+  currency: string, created: number, attempts: number, delivery: 'pending'|'sent'|'console',
+  status: 'new'|'cooking'|'done'|'rejected', due: number|null, changed: number,
+  // The Telegram message of the order and the status that message shows.
+  message: number|null, shown: string }
 export type Line = { id: number, name: string, quantity: number, price: number }
 export type Options = {
   dir: string, demo: boolean, adminPassword?: string, receptionPassword?: string,

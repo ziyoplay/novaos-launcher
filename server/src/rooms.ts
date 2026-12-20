@@ -1,6 +1,7 @@
 import {randomUUID} from 'node:crypto'
 import type { FastifyInstance } from 'fastify'
 import type {Store} from './db.ts'
+import {answer} from './queue.ts'
 import {check, departureDay, fields, languages, num, str, time, type Room} from './core.ts'
 
 function checkout(s: Store, room: Room) {
@@ -11,6 +12,14 @@ function checkout(s: Store, room: Room) {
 }
 
 export function roomRoutes(app: FastifyInstance, s: Store) {
+  app.post('/order',async (r,p)=>{
+    const b = fields(r)
+    const {order,changed} = answer(s,num(b,'id'),b.action)
+    // The same button twice is fine. An answer other than the one already given is not.
+    const same = order.status===b.action || (order.status==='cooking' && order.due===order.changed+Number(b.action)*60000)
+    check(changed || same,409,'Статус заказа уже изменился. Обновите страницу.','Buyurtma holati allaqachon o‘zgargan. Sahifani yangilang.')
+    return p.redirect('/?ok=order#room-'+encodeURIComponent(order.room),303)
+  })
   app.post('/room',async (r,p)=>{
     const b = fields(r), number = str(b,'room',20)
     const action = b.action
@@ -29,9 +38,12 @@ export function roomRoutes(app: FastifyInstance, s: Store) {
         check(room.guest,409)
         check(b.confirm==='yes')
         if (b.lastOrder!==undefined) {
-          const latest=s.one<{id:number}>('SELECT max(id) id FROM orders WHERE room=? AND stayId=?',number,room.stayId)
-          check((latest?.id??0)===num(b,'lastOrder',Number.MAX_SAFE_INTEGER,0),409,
-            'Появился новый заказ. Проверьте сумму перед выездом.','Yangi buyurtma bor. Chiqishdan oldin summani tekshiring.')
+          // A new order or a rejection changes the total that was on the screen.
+          const now=s.one<{id:number,rejected:number}>(`SELECT coalesce(max(id),0) id, count(*) FILTER (WHERE status='rejected') rejected
+            FROM orders WHERE room=? AND stayId=?`,number,room.stayId)!
+          const max=Number.MAX_SAFE_INTEGER
+          check(now.id===num(b,'lastOrder',max,0) && now.rejected===num(b,'rejected',max,0),409,
+            'Заказы изменились. Проверьте сумму перед выездом.','Buyurtmalar o‘zgardi. Chiqishdan oldin summani tekshiring.')
         }
         checkout(s,room)
         return

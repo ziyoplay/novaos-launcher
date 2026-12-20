@@ -1,6 +1,6 @@
 import {resolve} from 'node:path'
 import {createServer} from './app.ts'
-import {deliver,kitchen} from './queue.ts'
+import {deliver,kitchen,listen} from './queue.ts'
 
 const env=process.env
 const opts={
@@ -27,12 +27,15 @@ function snapshot() {
 }
 tick()
 snapshot()
+const stopped=new AbortController()
+const buttons=opts.botToken?listen(s,opts,stopped.signal):undefined
 const jobs=[setInterval(tick,2000),setInterval(snapshot,60000)]
 async function stop() {
   if(stopping) return
   stopping=true
   jobs.forEach(clearInterval)
-  await Promise.all([worker,copy])
+  stopped.abort()
+  await Promise.all([worker,copy,buttons])
   await app.close()
 }
 process.on('SIGINT',stop)

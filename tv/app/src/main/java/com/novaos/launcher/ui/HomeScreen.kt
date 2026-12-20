@@ -111,6 +111,11 @@ fun HomeScreen(config: HotelConfig, onOpen: (Screen) -> Unit) {
                 Spacer(Modifier.width(36.dp))
                 WifiCard(config.wifi)
             }
+            if (config.orders.isNotEmpty()) {
+                Row(Modifier.padding(horizontal = SafeHorizontal), horizontalArrangement = Arrangement.spacedBy(13.5.dp)) {
+                    config.orders.forEach { OrderStatus(it, config.receptionPhone, Modifier.weight(1f, fill = false)) }
+                }
+            }
             Column(verticalArrangement = Arrangement.spacedBy(10.5.dp)) {
                 Row(Modifier.padding(horizontal = SafeHorizontal), verticalAlignment = Alignment.Bottom) {
                     SectionTitle(stringResource(R.string.home_menu))

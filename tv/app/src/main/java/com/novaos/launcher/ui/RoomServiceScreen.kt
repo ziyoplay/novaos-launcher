@@ -66,6 +66,7 @@ import com.novaos.launcher.Dish
 import com.novaos.launcher.HotelConfig
 import com.novaos.launcher.HotelSession
 import com.novaos.launcher.R
+import com.novaos.launcher.inLanguage
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -79,22 +80,36 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 @Composable
-fun RoomServiceScreen(config: HotelConfig) {
-    PageScaffold(stringResource(R.string.room_title), config.roomNumber, note = stringResource(R.string.room_note)) {
-        if (config.roomService.categories.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.room_empty), style = MaterialTheme.typography.headlineSmall, color = NovaColors.TextSecondary)
+fun RoomServiceScreen(config: HotelConfig, onOrdered: () -> Unit) {
+    val menu = config.roomService.inLanguage(currentLocale().language)
+    // Equal times mean the kitchen works round the clock.
+    val hours = if (config.kitchenFrom == config.kitchenTo) "" else " · " + stringResource(R.string.room_hours, config.kitchenFrom, config.kitchenTo)
+    PageScaffold(stringResource(R.string.room_title), config.roomNumber, note = stringResource(R.string.room_note) + hours) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            if (menu.categories.isEmpty()) {
+                Text(
+                    stringResource(R.string.room_empty), Modifier.align(Alignment.Center),
+                    style = MaterialTheme.typography.headlineSmall, color = NovaColors.TextSecondary,
+                )
+            } else {
+                RoomService(config.copy(roomService = menu), onOrdered)
             }
-        } else {
-            RoomService(config)
         }
+        Text(
+            stringResource(R.string.room_allergy, config.receptionPhone),
+            Modifier.padding(top = 10.5.dp),
+            style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.75.sp),
+            color = NovaColors.Text,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
 private class Notice(val title: String, val text: String)
 
 @Composable
-private fun RoomService(config: HotelConfig) {
+private fun RoomService(config: HotelConfig, onOrdered: () -> Unit) {
     val menu = config.roomService
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
@@ -122,7 +137,7 @@ private fun RoomService(config: HotelConfig) {
     var notice by remember { mutableStateOf<Notice?>(null) }
     val lines = allDishes.filter { it.id in cart }
     val total = lines.sumOf { it.price * cart.getValue(it.id) }
-    val canOrder = lines.isNotEmpty() && !sending && lines.all { it.available } && lines.size == cart.size
+    val canOrder = config.kitchenOpen && lines.isNotEmpty() && !sending && lines.all { it.available } && lines.size == cart.size
 
     LaunchedEffect(categoryFocus) { categoryFocus.first().requestFocus() }
     fun update(dish: Dish, delta: Int) {
@@ -152,6 +167,8 @@ private fun RoomService(config: HotelConfig) {
                 runCatching { session.order(config.stayId, id, items) }.getOrDefault(false)
             }
             sending = false
+            // Shows the new order now, or why it was refused (the kitchen has just closed).
+            onOrdered()
             if (ok && orderId == id) {
                 cart.clear()
                 session.saveBasket(config.stayId, null)
@@ -234,6 +251,7 @@ private fun RoomService(config: HotelConfig) {
             ) {
                 // The order button stays at the bottom, as in the mockup; a long list scrolls above it.
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.5.dp)) {
+                    config.orders.forEach { OrderStatus(it, config.receptionPhone) }
                     Text(stringResource(R.string.room_cart), style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 16.5.sp), color = NovaColors.Text)
                     if (lines.isEmpty()) {
                         Text(
@@ -271,7 +289,7 @@ private fun RoomService(config: HotelConfig) {
                     }
                 }
                 AccentButton(
-                    stringResource(if (sending) R.string.room_sending else R.string.room_order),
+                    stringResource(if (!config.kitchenOpen) R.string.room_closed else if (sending) R.string.room_sending else R.string.room_order),
                     onClick = { submit() },
                     modifier = Modifier.fillMaxWidth().focusRequester(orderFocus),
                     enabled = canOrder,

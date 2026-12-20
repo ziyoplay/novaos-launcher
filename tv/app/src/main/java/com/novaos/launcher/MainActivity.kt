@@ -10,8 +10,10 @@ import androidx.core.os.LocaleListCompat
 import java.lang.ref.WeakReference
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.KeyEvent
@@ -96,9 +98,9 @@ class MainActivity : AppCompatActivity() {
         setContent {
             NovaTheme {
                 Box(Modifier.fillMaxSize()) {
-                    ConnectedLauncher(session, lanAllowed) { config, connection, openPairing ->
+                    ConnectedLauncher(session, lanAllowed) { config, connection, openPairing, refresh ->
                         NovaApp(
-                            config, connection, homePresses, screensaver, openPairing,
+                            config, connection, homePresses, screensaver, openPairing, refresh,
                             idleMillis = { SystemClock.uptimeMillis() - lastInput },
                             onIdle = { screensaver = true }, onWake = ::wake,
                         )
@@ -176,7 +178,8 @@ class MainActivity : AppCompatActivity() {
 private fun ConnectedLauncher(
     session: HotelSession, allowed: Boolean,
     // The Int is the connection status string: shown only in Settings → About, staff see "offline" in the panel.
-    content: @Composable (HotelConfig, Int, () -> Unit) -> Unit,
+    // The last two open the pairing screen and ask the server at once instead of at the next poll.
+    content: @Composable (HotelConfig, Int, () -> Unit, () -> Unit) -> Unit,
 ) {
     var splash by rememberSaveable { mutableStateOf(true) }
     var changeServer by remember { mutableStateOf(false) }
@@ -184,6 +187,7 @@ private fun ConnectedLauncher(
     var offline by remember { mutableStateOf(false) }
     var epoch by remember { mutableIntStateOf(0) }
     var loading by remember { mutableStateOf(true) }
+    val refresh = remember { Channel<Unit>(Channel.CONFLATED) }
     BackHandler { }
     LaunchedEffect(epoch, allowed) {
         loading = true
@@ -210,7 +214,7 @@ private fun ConnectedLauncher(
             config = current
             loading = false
             if (!session.linked) break
-            delay((30_000 - (SystemClock.elapsedRealtime() - started)).coerceAtLeast(1000))
+            withTimeoutOrNull((30_000 - (SystemClock.elapsedRealtime() - started)).coerceAtLeast(1000)) { refresh.receive() }
         }
     }
     val room = config
@@ -252,14 +256,14 @@ private fun ConnectedLauncher(
             else -> R.string.settings_about_online
         }
         key(room.stayId) {
-            content(room, connection) { changeServer = true }
+            content(room, connection, { changeServer = true }, { refresh.trySend(Unit) })
         }
     }
 }
 
 @Composable
 private fun NovaApp(
-    config: HotelConfig, connection: Int, homePresses: Int, screensaver: Boolean, openPairing: () -> Unit,
+    config: HotelConfig, connection: Int, homePresses: Int, screensaver: Boolean, openPairing: () -> Unit, refresh: () -> Unit,
     idleMillis: () -> Long, onIdle: () -> Unit, onWake: () -> Unit,
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.Home) }
@@ -297,7 +301,7 @@ private fun NovaApp(
             }
             Screen.Settings -> SettingsScreen(config, connection, onSetup = openPairing)
             Screen.Language -> LanguageScreen()
-            Screen.RoomService -> RoomServiceScreen(config)
+            Screen.RoomService -> RoomServiceScreen(config, onOrdered = refresh)
             Screen.Channels -> ChannelsScreen(config)
             Screen.Apps -> AppsScreen(config.roomNumber)
             Screen.Spa -> InfoScreen(Screen.Spa, config)

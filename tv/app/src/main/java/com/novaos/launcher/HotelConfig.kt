@@ -35,6 +35,12 @@ data class HotelConfig(
     val checkoutDate: String = "",
     val keepAccounts: List<String> = emptyList(),
     val readThrough: Long = 0,
+    /** Orders the server wants on screen, newest first. */
+    val orders: List<GuestOrder> = emptyList(),
+    /** Decided by the server: the TV's clock may be wrong. */
+    val kitchenOpen: Boolean = true,
+    val kitchenFrom: String = "",
+    val kitchenTo: String = "",
 )
 
 data class Wifi(val ssid: String, val password: String, val security: String)
@@ -47,9 +53,35 @@ data class TodayEvent(val time: String, val title: String, val place: String)
 
 data class RoomServiceMenu(val currency: String, val categories: List<MenuCategory>)
 
-data class MenuCategory(val name: String, val items: List<Dish>)
+data class MenuCategory(val name: String, val items: List<Dish>, val nameUz: String = "", val nameEn: String = "")
 
-data class Dish(val id: String, val name: String, val description: String, val price: Long, val image: String?, val available: Boolean = true)
+data class Dish(
+    val id: String, val name: String, val description: String, val price: Long, val image: String?, val available: Boolean = true,
+    val nameUz: String = "", val nameEn: String = "", val descriptionUz: String = "", val descriptionEn: String = "",
+)
+
+/** [status] is new, cooking, done or rejected; [due] is the promised time in epoch millis, 0 until the kitchen answers. */
+data class GuestOrder(val id: Long, val status: String, val due: Long)
+
+/**
+ * The menu with its names in [language]. Languages other than Russian and Uzbek have an English interface, so they get
+ * the English menu. An empty translation shows the Russian text.
+ */
+fun RoomServiceMenu.inLanguage(language: String): RoomServiceMenu {
+    fun pick(ru: String, uz: String, en: String) = when (language) {
+        "ru" -> ru
+        "uz" -> uz
+        else -> en
+    }.ifBlank { ru }
+    return copy(categories = categories.map { category ->
+        category.copy(
+            name = pick(category.name, category.nameUz, category.nameEn),
+            items = category.items.map {
+                it.copy(name = pick(it.name, it.nameUz, it.nameEn), description = pick(it.description, it.descriptionUz, it.descriptionEn))
+            },
+        )
+    })
+}
 
 data class InfoItem(
     val title: String, val subtitle: String, val details: String,
@@ -87,6 +119,10 @@ fun parseHotelConfig(json: String): HotelConfig {
         language = root.optString("language", "ru"),
         checkoutDate = root.optString("checkoutDate"),
         readThrough = root.optLong("readThrough"),
+        orders = root.optJSONArray("orders").objects { GuestOrder(it.getLong("id"), it.getString("status"), it.optLong("due")) },
+        kitchenOpen = root.optBoolean("kitchenOpen", true),
+        kitchenFrom = root.optString("kitchenFrom"),
+        kitchenTo = root.optString("kitchenTo"),
         keepAccounts = root.optJSONArray("keepAccounts")?.let { list -> List(list.length()) { list.getString(it) } }.orEmpty(),
         messages = root.optJSONArray("messages").objects {
             Message(it.optString("title"), it.getString("text"), it.optLong("id"), it.optLong("created"))
@@ -108,8 +144,12 @@ fun parseHotelConfig(json: String): HotelConfig {
                         price = item.getDouble("price").also { require(it % 1.0 == 0.0) { "price must be a whole number: $itemName" } }.toLong(),
                         image = item.optStringOrNull("image"),
                         available = item.optBoolean("available", true),
+                        nameUz = item.optString("nameUz"),
+                        nameEn = item.optString("nameEn"),
+                        descriptionUz = item.optString("descriptionUz"),
+                        descriptionEn = item.optString("descriptionEn"),
                     )
-                })
+                }, cat.optString("nameUz"), cat.optString("nameEn"))
             },
         ),
         spa = root.optJSONArray("spa").objects(::infoItem),

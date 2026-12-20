@@ -40,15 +40,42 @@ if (grid) {
   })
   refresh()
 
+  // An unanswered order rings on every refresh until somebody answers it. Browsers allow sound only after a click.
+  const audio = new AudioContext()
+  const showMute = () => { document.getElementById('mute').hidden = audio.state === 'running' }
+  audio.onstatechange = showMute
+  for (const type of ['click','keydown']) document.addEventListener(type,() => audio.resume())
+  function ring() {
+    if (audio.state !== 'running' || !document.getElementById('late').childElementCount) return
+    for (const [i,pitch] of [880,660,880,660].entries()) {
+      const tone = audio.createOscillator(), volume = audio.createGain(), at = audio.currentTime + i*0.25
+      tone.frequency.value = pitch
+      volume.gain.setValueAtTime(0.4,at)
+      volume.gain.linearRampToValueAtTime(0,at+0.23)
+      tone.connect(volume).connect(audio.destination)
+      tone.start(at)
+      tone.stop(at+0.24)
+    }
+  }
+  audio.resume().then(ring)
+  setTimeout(showMute,500)
+
+  // A hidden tab or an open form must not silence the alarm, so it polls too.
   // Keep open forms and their original room version intact while staff are editing.
   async function poll() {
-    if (document.hidden || document.querySelector('dialog[open]')) return
     try {
       const result = await fetch('/', {signal:AbortSignal.timeout(10000)})
-      if (result.redirected) return location.replace('/login')
+      if (result.redirected) {
+        if (!document.querySelector('dialog[open]')) location.replace('/login')
+        return
+      }
       if (!result.ok) throw Error()
-      const incoming = new DOMParser().parseFromString(await result.text(),'text/html').getElementById('rooms')
-      if (!incoming || document.querySelector('dialog[open]')) return
+      const page = new DOMParser().parseFromString(await result.text(),'text/html')
+      const incoming = page.getElementById('rooms')
+      if (!incoming) return
+      document.getElementById('late').replaceChildren(...page.getElementById('late').childNodes)
+      ring()
+      if (document.querySelector('dialog[open]')) return
       for (const el of grid.querySelectorAll('details[open]')) {
         const card = incoming.querySelector('#'+CSS.escape(el.closest('.room').id))
         const next = card?.querySelector('details.'+el.className)

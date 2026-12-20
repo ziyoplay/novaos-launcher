@@ -225,10 +225,12 @@ class CleanupTest {
             .put("wifi", JSONObject().put("ssid", "N")).put("stayId", "s1").put("guestName", "Anna").put("language", "uz")
             .put("checkoutTime", "12:00").put("checkoutDate", "2026-12-21")
             .put("messages", JSONArray().put(JSONObject().put("id", 1).put("text", "Hi").put("created", 1)))
+            .put("orders", JSONArray().put(JSONObject().put("id", 5).put("status", "new")))
         val after = parseSnapshot(withoutGuest(before.toString()))
         assertEquals("", after.guestName)
         assertEquals("", after.checkoutDate)
         assertTrue(after.messages.isEmpty())
+        assertTrue(after.orders.isEmpty())
         assertEquals("202", after.roomNumber)
         assertEquals("N", after.wifi.ssid)
     }

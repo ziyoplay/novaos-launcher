@@ -11,13 +11,20 @@
     <string name="room_total">Jami</string>
     <string name="room_total_line">Jami: %1$s</string>
     <string name="room_summary_line">%1$s — %2$d × %3$s</string>
-    <string name="room_order">Xonaga buyurtma berish</string>
+    <string name="room_order">Buyurtma berish</string>
     <string name="room_sending">Yuborilmoqda…</string>
-    <string name="room_sent_title">Buyurtma qabul qilindi</string>
-    <string name="room_sent_text">Uni xonangizga yetkazib beramiz.</string>
+    <string name="room_sent_title">Yuborildi, oshxona javobini kutyapmiz</string>
+    <string name="room_sent_text">Holati shu yerda va bosh ekranda ko‘rinadi.</string>
     <string name="room_formed_title">Buyurtma tayyor</string>
     <string name="room_formed_text">Uni qabulxonaga qo‘ng‘iroq qilib tasdiqlang: %1$s</string>
     <string name="room_failed_title">Buyurtmani yuborib bo‘lmadi</string>
     <string name="room_failed_text">Iltimos, qabulxonaga qo‘ng‘iroq qiling: %1$s</string>
     <string name="room_ok">Yaxshi</string>
+    <string name="room_order_number">Buyurtma № %1$d</string>
+    <string name="room_status_cooking">Tayyorlanmoqda, taxminan %1$s gacha</string>
+    <string name="room_status_done">Yetkazildi</string>
+    <string name="room_status_rejected">Oshxona buyurtmani qabul qila olmadi. Qabulxona: %1$s</string>
+    <string name="room_hours">Oshxona: %1$s–%2$s</string>
+    <string name="room_closed">Oshxona yopiq</string>
+    <string name="room_allergy">Allergiya yoki alohida istaklar bormi? Qabulxonaga qo‘ng‘iroq qiling: %1$s</string>
 </resources>

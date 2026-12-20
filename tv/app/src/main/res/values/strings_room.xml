@@ -13,11 +13,18 @@
     <string name="room_summary_line">%1$s — %2$d × %3$s</string>
     <string name="room_order">Order to my room</string>
     <string name="room_sending">Sending…</string>
-    <string name="room_sent_title">Order accepted</string>
-    <string name="room_sent_text">We will bring it to your room.</string>
+    <string name="room_sent_title">Sent, waiting for the kitchen</string>
+    <string name="room_sent_text">The status will appear here and on the home screen.</string>
     <string name="room_formed_title">Your order is ready</string>
     <string name="room_formed_text">Please confirm it by calling reception: %1$s</string>
     <string name="room_failed_title">Could not send the order</string>
     <string name="room_failed_text">Please call reception: %1$s</string>
     <string name="room_ok">OK</string>
+    <string name="room_order_number">Order no. %1$d</string>
+    <string name="room_status_cooking">Being prepared, at about %1$s</string>
+    <string name="room_status_done">Delivered</string>
+    <string name="room_status_rejected">The kitchen could not take the order. Reception: %1$s</string>
+    <string name="room_hours">Kitchen: %1$s–%2$s</string>
+    <string name="room_closed">The kitchen is closed</string>
+    <string name="room_allergy">Allergies or special requests? Call reception: %1$s</string>
 </resources>

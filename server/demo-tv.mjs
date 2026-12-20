@@ -22,6 +22,7 @@ do {
 const {token,roomNumber}=claim
 console.log('Номер',roomNumber,'· Enter — тестовый заказ первого доступного блюда. Ctrl+C — выход.')
 let stayId, state, lastMessage=0
+const statuses=new Map()
 async function sync() {
   const info={model:'NovaOS Simulator',androidSdk:33,androidVersion:'13',deviceOwner:true}
   state=await api('tv/sync',{...info,stayId,cleanup:{status:'clean'}},token)
@@ -32,6 +33,10 @@ async function sync() {
   for (const msg of state.messages.slice().reverse()) if (msg.id>lastMessage) {
     console.log('Сообщение:',msg.text)
     lastMessage=msg.id
+  }
+  for (const o of state.orders) if (statuses.get(o.id)!==o.status) {
+    console.log('Заказ №'+o.id+':',o.status,o.due?new Date(o.due).toLocaleTimeString('ru-RU'):'')
+    statuses.set(o.id,o.status)
   }
 }
 await sync()

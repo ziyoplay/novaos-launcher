@@ -4,7 +4,7 @@
 
 Administrator uchta sahifani ko‘radi: «Televizorlar», «Menyu» va «Mehmonxona». Resepshn faqat «Televizorlar»ni ko‘radi. O‘zgarishlar yoqilgan televizorlarga 30 soniya ichida yetib boradi.
 
-Nomlar, tavsiflar va xabarlarni mehmon **siz qanday kiritgan bo‘lsangiz, shunday** ko‘radi. Ular boshqa tillarga tarjima qilinmaydi. Yozuvlar qo‘shilgan tartibda turadi, o‘rnini almashtirib bo‘lmaydi.
+Xabarlar, xizmatlar, joylar va tadbirlarni mehmon **siz qanday kiritgan bo‘lsangiz, shunday** ko‘radi. Taom va turkumlarni uch tilda kiritish mumkin, server o‘zi hech narsani tarjima qilmaydi. Yozuvlar qo‘shilgan tartibda turadi, o‘rnini almashtirib bo‘lmaydi.
 
 ## Menyu va narxlar
 
@@ -14,6 +14,7 @@ Nomlar, tavsiflar va xabarlarni mehmon **siz qanday kiritgan bo‘lsangiz, shund
 - **Yangi taom:** «Taom qo‘shish» → turkum, nomi, tavsif, narx, rasm. Narx faqat butun son. Rasm PNG yoki JPEG, 5 MB gacha.
 - **Tugab qoldi:** taom yonidagi «Mavjud» tugmasini bosing. Televizorda taom mavjud emasligi ko‘rinadi, uni buyurtma qilib bo‘lmaydi. Ikkinchi bosish taomni qaytaradi.
 - **O‘zgartirish yoki o‘chirish:** o‘ngdagi qalamcha. Oldingi buyurtmalar o‘zgarmaydi.
+- **Tarjimalar:** turkum va taomda RU, UZ va EN maydonlari bor. Ruscha nom majburiy. Tarjima bo‘sh bo‘lsa, mehmon ruscha matnni ko‘radi. Televizor tili boshqa bo‘lsa, inglizchasi chiqadi. Oshxona buyurtmani rus tilida oladi.
 
 Buyurtma summasini server shu sahifadagi narxlar bo‘yicha hisoblaydi. Valyuta butun menyu uchun bitta, u «Mehmonxona» sahifasida beriladi.
 
@@ -28,6 +29,7 @@ Buyurtma summasini server shu sahifadagi narxlar bo‘yicha hisoblaydi. Valyuta 
 | Fon | Kechki manzara o‘rniga rasm. PNG yoki JPEG, 5 MB gacha |
 | Kenglik va uzunlik | Ob-havo shular bo‘yicha aniqlanadi. «Shahar» maydoni ob-havoga ta’sir qilmaydi |
 | Ekran saqlagich, daqiqa | Necha daqiqa tugma bosilmasa, soat chiqadi. Kanal ko‘rilayotganda ekran saqlagich chiqmaydi |
+| Buyurtmalar boshlanishi / tugashi | Oshxona vaqti «Xonaga xizmat» tepasida. Boshqa vaqtda menyu ko‘rinadi, lekin buyurtma berib bo‘lmaydi. Yarim tundan o‘tishi mumkin: 18:00 dan 02:00 gacha. Bir xil vaqt kechayu kunduz degani, boshida shunday turadi |
 | Tun boshlanishi / tugashi | Shu vaqtda ekran saqlagich qorong‘i bo‘ladi |
 
 **Wi‑Fi.** Tarmoq va parol televizorning bosh ekranida QR-kod bilan birga ko‘rinadi. **Faqat mehmonlar tarmog‘ini** kiriting, xizmat tarmog‘ini emas. Routerda parol o‘zgarsa, bu yerda ham o‘zgartiring: panel routerni boshqarmaydi.

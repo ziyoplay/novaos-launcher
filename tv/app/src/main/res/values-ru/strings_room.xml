@@ -13,11 +13,18 @@
     <string name="room_summary_line">%1$s — %2$d × %3$s</string>
     <string name="room_order">Заказать в номер</string>
     <string name="room_sending">Отправляем…</string>
-    <string name="room_sent_title">Заказ принят</string>
-    <string name="room_sent_text">Мы доставим его в ваш номер.</string>
+    <string name="room_sent_title">Отправлено, ждём ответа кухни</string>
+    <string name="room_sent_text">Статус появится здесь и на главном экране.</string>
     <string name="room_formed_title">Заказ сформирован</string>
     <string name="room_formed_text">Подтвердите его, позвонив на ресепшн: %1$s</string>
     <string name="room_failed_title">Не удалось отправить заказ</string>
     <string name="room_failed_text">Пожалуйста, позвоните на ресепшн: %1$s</string>
     <string name="room_ok">Хорошо</string>
+    <string name="room_order_number">Заказ № %1$d</string>
+    <string name="room_status_cooking">Готовим, примерно к %1$s</string>
+    <string name="room_status_done">Доставлен</string>
+    <string name="room_status_rejected">Кухня не смогла принять заказ. Ресепшн: %1$s</string>
+    <string name="room_hours">Кухня: %1$s–%2$s</string>
+    <string name="room_closed">Кухня закрыта</string>
+    <string name="room_allergy">Аллергия или особые пожелания? Позвоните на ресепшн: %1$s</string>
 </resources>

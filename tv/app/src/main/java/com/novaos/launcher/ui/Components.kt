@@ -18,6 +18,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
@@ -66,6 +67,7 @@ import androidx.tv.material3.Glow
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import com.novaos.launcher.GuestOrder
 import com.novaos.launcher.HotelSession
 import com.novaos.launcher.R
 import com.novaos.launcher.liveTvIntent
@@ -249,6 +251,41 @@ internal fun AccentButton(text: String, onClick: () -> Unit, modifier: Modifier 
             color = if (enabled) NovaColors.Background else NovaColors.TextTertiary,
             maxLines = 1,
         )
+    }
+}
+
+/** One order of the guest: its number and what the kitchen said. On the home screen and in room service. */
+@Composable
+internal fun OrderStatus(order: GuestOrder, receptionPhone: String, modifier: Modifier = Modifier) {
+    val (color, text) = when (order.status) {
+        "cooking" -> Accent to stringResource(R.string.room_status_cooking, formatSkeleton(order.due, currentLocale(), "Hm"))
+        "done" -> NovaColors.Tiles[2] to stringResource(R.string.room_status_done)
+        "rejected" -> NovaColors.Error to stringResource(R.string.room_status_rejected, receptionPhone)
+        else -> NovaColors.Tiles[3] to stringResource(R.string.room_sent_title)
+    }
+    val shape = RoundedCornerShape(10.5.dp)
+    Row(
+        modifier.background(NovaColors.Background.copy(alpha = 0.72f), shape).border(1.dp, color.copy(alpha = 0.6f), shape)
+            .padding(horizontal = 12.dp, vertical = 7.5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(8.dp).background(color, CircleShape))
+        Spacer(Modifier.width(9.dp))
+        Column {
+            Text(
+                stringResource(R.string.room_order_number, order.id),
+                style = TextStyle(fontFamily = Inter, fontSize = 10.5.sp),
+                color = NovaColors.TextSecondary,
+                maxLines = 1,
+            )
+            Text(
+                text,
+                style = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 15.sp),
+                color = NovaColors.Text,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

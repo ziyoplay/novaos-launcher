@@ -82,6 +82,11 @@ main.wrap{padding:34px 0 70px}
 .room>.devices{margin-top:auto}
 .good{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}.muted{color:var(--third)}
 .guest{margin:18px 0 17px}
+.room.alarm{border-color:var(--red)}
+#late a{display:flex;gap:10px;align-items:center;margin-bottom:12px;padding:13px 16px;border:1px solid var(--red);border-radius:12px;background:#ff6b6b1f;color:var(--red);font-weight:600}
+#mute{margin-bottom:12px}
+.answers{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.answers button{flex:1 1 auto;min-height:38px;padding:0 10px;font-size:13px}
 .guestname{gap:10px;min-height:31px}
 .guest strong{font:700 19px/1.35 var(--heading);letter-spacing:-.02em}
 .guestname small{font-size:11px;letter-spacing:.04em;color:var(--sub);background:#222a37;border-radius:6px;padding:2px 6px}
