@@ -16,9 +16,13 @@ internal class HotelSession(context: Context) {
     val linked: Boolean get() = prefs.contains("token")
     private val token: String get() = checkNotNull(prefs.getString("token", null))
 
-    fun bind(origin: String, key: String) {
+    fun bind(origin: String, key: String) = synchronized(lock) {
         check(prefs.edit().clear().putString("origin", serverOrigin(origin)).putString("token", key).commit())
+        lockReset()
     }
+
+    /** At start-up, and whenever the TV is paired or unlinked. */
+    fun lockReset() = lockReset(app, linked)
 
     fun cached(): HotelConfig? {
         if (!linked) return null
@@ -61,6 +65,7 @@ internal class HotelSession(context: Context) {
             synchronized(lock) {
                 if (prefs.getString("token", null) == key) {
                     check(prefs.edit().clear().putString("origin", api.origin).commit())
+                    lockReset()
                 }
             }
             return null

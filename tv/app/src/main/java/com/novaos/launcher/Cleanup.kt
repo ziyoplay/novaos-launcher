@@ -8,6 +8,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
+import android.os.UserManager
 import android.provider.Settings
 import org.json.JSONArray
 import org.json.JSONObject
@@ -44,7 +47,7 @@ internal interface CleanupDevice {
     /** (type, name) of every account the app can see. */
     fun accounts(): List<Pair<String, String>>
     fun removeAccount(type: String, name: String)
-    /** Package -> label of the apps to clear: those on "All apps" except system settings. */
+    /** Package -> label of the apps to clear, see [appsToClear]. */
     fun apps(): Map<String, String>
     fun clearApp(packageName: String): Boolean
     /** Name, language, alarm, basket and messages of the guest; back to Home. */
@@ -186,6 +189,32 @@ internal fun lockHome(context: Context) {
     dpm.addPersistentPreferredActivity(admin, filter, ComponentName(context, MainActivity::class.java))
 }
 
+/**
+ * While the TV is paired a guest must not reset it or start it without NovaOS; unlinking it in the panel lifts the ban.
+ * Only a Device Owner may set restrictions.
+ */
+internal fun resetLock(owner: Boolean, linked: Boolean, restrict: (String, Boolean) -> Unit) {
+    if (!owner) return
+    for (key in listOf(UserManager.DISALLOW_FACTORY_RESET, UserManager.DISALLOW_SAFE_BOOT)) {
+        runCatching { restrict(key, linked) }
+    }
+}
+
+internal fun lockReset(context: Context, linked: Boolean) {
+    val dpm = context.getSystemService(DevicePolicyManager::class.java)
+    val admin = adminComponent(context)
+    resetLock(deviceOwner(context), linked) { key, on ->
+        if (on) dpm.addUserRestriction(admin, key) else dpm.clearUserRestriction(admin, key)
+    }
+}
+
+/**
+ * [apps] on "All apps" except system settings and the TV's own live-TV app, which may keep the scanned channels.
+ * [channelApps]: package -> whether it is built in. An installed app that merely opens channel links is cleared.
+ */
+internal fun appsToClear(apps: Map<String, String>, settings: Set<String>, channelApps: Map<String, Boolean>) =
+    apps.filterKeys { it !in settings && channelApps[it] != true }
+
 internal class AndroidCleanupDevice(context: Context, private val reset: () -> Unit) : CleanupDevice {
     private val app = context.applicationContext
 
@@ -201,7 +230,10 @@ internal class AndroidCleanupDevice(context: Context, private val reset: () -> U
     override fun apps(): Map<String, String> {
         val settings = app.packageManager.queryIntentActivities(Intent(Settings.ACTION_SETTINGS), 0)
             .map { it.activityInfo.packageName }.toSet()
-        return launchableApps(app).filterKeys { it !in settings }
+        val channelApps = liveTvIntent(app)
+            ?.let { app.packageManager.queryIntentActivities(it, PackageManager.MATCH_DEFAULT_ONLY) }.orEmpty()
+            .associate { it.activityInfo.packageName to (it.activityInfo.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM != 0) }
+        return appsToClear(launchableApps(app), settings, channelApps)
     }
 
     override fun clearApp(packageName: String): Boolean {

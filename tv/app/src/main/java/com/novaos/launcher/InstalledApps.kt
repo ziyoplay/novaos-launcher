@@ -7,6 +7,7 @@ import android.content.pm.ResolveInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
+import android.media.tv.TvContract
 import android.os.Build
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -46,6 +47,14 @@ fun loadInstalledApps(context: Context): List<InstalledApp> {
         }
         .sortedWith(compareBy(collator) { it.label })
 }
+
+/**
+ * Opens the TV's own live-TV app (tuner and operator channels, Android TV input framework); null if it has none.
+ * The feature check matters: without a TV provider any app that views content:// links answers the intent.
+ */
+internal fun liveTvIntent(context: Context): Intent? =
+    if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_LIVE_TV)) Intent(Intent.ACTION_VIEW, TvContract.Channels.CONTENT_URI)
+    else null
 
 fun launchApp(context: Context, packageName: String) {
     val pm = context.packageManager

@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import java.lang.ref.WeakReference
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
@@ -78,12 +79,17 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Opened from an app list or by the alarm, it gets a task beside the Home one. Two instances would both poll
+        // the server and only one would see that the TV was unlinked, so the newest closes the other.
+        latest?.get()?.takeIf { it.taskId != taskId }?.finishAndRemoveTask()
+        latest = WeakReference(this)
         lanAllowed = hasLanPermission()
         if (Build.VERSION.SDK_INT >= 37 && !lanAllowed && savedInstanceState == null) {
             requestLan.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
         }
         runCatching { lockHome(this) }
         val session = HotelSession(this)
+        session.lockReset()
         session.restoreAlarm()
         // Not after a recreation (language change): that would ring the same alarm again.
         if (savedInstanceState == null) ring(intent)
@@ -159,6 +165,10 @@ class MainActivity : AppCompatActivity() {
             return true
         }
         return super.dispatchKeyEvent(event)
+    }
+
+    private companion object {
+        var latest: WeakReference<MainActivity>? = null
     }
 }
 

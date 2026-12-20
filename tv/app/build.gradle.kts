@@ -3,6 +3,10 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// The release key and its password live outside the project, in ~/.gradle/gradle.properties: see tv/INSTALL.md.
+val releaseKeystore = providers.gradleProperty("novaosKeystore").orNull
+val releasePassword = providers.gradleProperty("novaosKeystorePassword").orNull
+
 android {
     namespace = "com.novaos.launcher"
     compileSdk {
@@ -15,6 +19,20 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+    }
+
+    signingConfigs {
+        if (releaseKeystore != null) create("release") {
+            storeFile = file(releaseKeystore)
+            storePassword = releasePassword
+            keyAlias = "novaos"
+            keyPassword = releasePassword
+        }
+    }
+
+    buildTypes {
+        // Without the key the release APK is built unsigned and no TV accepts it.
+        release { signingConfig = signingConfigs.findByName("release") }
     }
 
     buildFeatures {

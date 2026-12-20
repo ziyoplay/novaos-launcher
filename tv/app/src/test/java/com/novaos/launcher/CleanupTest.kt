@@ -24,6 +24,7 @@ class CleanupTest {
         val stubborn = mutableSetOf<String>()
         val lockedTypes = mutableSetOf<String>()
         var listingFails = false
+        var channelApps = emptyMap<String, Boolean>()
         val cleared = mutableListOf<String>()
         var resets = 0
         var powerCut = false
@@ -36,7 +37,7 @@ class CleanupTest {
             if (type in lockedTypes) throw SecurityException()
             accounts.remove(type to name)
         }
-        override fun apps() = apps.toMap()
+        override fun apps() = appsToClear(apps, setOf("settings"), channelApps)
         override fun clearApp(packageName: String): Boolean {
             if (packageName in stubborn) return false
             cleared += packageName
@@ -125,6 +126,44 @@ class CleanupTest {
         cleaner.onSnapshot(snapshot("s1"))
         assertEquals(listOf("youtube", "netflix"), tv.cleared)
         assertEquals("clean", cleaner.report("s1")!!.getString("status"))
+    }
+
+    @Test
+    fun `the built-in live-TV app keeps its channels, other apps that open channel links are cleared`() {
+        val tv = FakeTv().apply {
+            apps += mapOf("settings" to "Settings", "tv.live" to "Live TV", "player" to "Player")
+            channelApps = mapOf("tv.live" to true, "player" to false)
+        }
+        // Left over from a version that tried to clear it: it must come back to "All apps", not be retried.
+        val store = MemoryStore().apply { state = CleanupState(cleaned = "s1", failed = mapOf("tv.live" to "Live TV"), full = true) }
+        val cleaner = Cleaner(store, tv)
+        cleaner.onSnapshot(snapshot("s1"))
+        assertTrue(tv.cleared.isEmpty())
+        assertTrue(store.state.failed.isEmpty())
+
+        cleaner.onSnapshot(snapshot("s2"))
+        assertEquals(listOf("youtube", "netflix", "player"), tv.cleared)
+        assertEquals("clean", cleaner.report("s2")!!.getString("status"))
+
+        // No tuner: nobody is exempt.
+        assertEquals(setOf("youtube", "netflix", "player", "tv.live"), tv.apply { channelApps = emptyMap() }.apps().keys)
+    }
+
+    @Test
+    fun `factory reset and safe mode are banned only while the TV is paired`() {
+        val banned = mutableSetOf<String>()
+        val restrict = { key: String, on: Boolean -> if (on) banned += key else banned -= key }
+        resetLock(owner = true, linked = true, restrict)
+        assertEquals(setOf("no_factory_reset", "no_safe_boot"), banned)
+        resetLock(owner = true, linked = false, restrict) // unlinked in the panel, or Device Owner is being released
+        assertTrue(banned.isEmpty())
+        resetLock(owner = false, linked = true, restrict) // not allowed without Device Owner, so not even tried
+        assertTrue(banned.isEmpty())
+
+        // One refused restriction must not keep the other one from being lifted.
+        banned += "no_safe_boot"
+        resetLock(owner = true, linked = false) { key, on -> check(key != "no_factory_reset"); restrict(key, on) }
+        assertTrue(banned.isEmpty())
     }
 
     @Test
